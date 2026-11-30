@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자료관리 웹하드</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{--navy:#16233A;--navy2:#22324F;--bg:#F4F5F7;--ink:#1C1E21;--ink2:#4F5763;--line:#DDE1E7;--line2:#C5CAD3;--blue:#1F5FBF;--blue2:#174A96;--soft:#E8F0FC;--orange:#E9A45B;--red:#A32A1E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;font-size:14px;line-height:1.5}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.hide{display:none!important}
+.btn{height:40px;padding:0 16px;border:1px solid var(--line2);border-radius:8px;background:#fff;color:var(--ink)}
+.btn:hover{border-color:var(--ink2)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.btn.pri:hover{background:var(--blue2)}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.btn.sm{height:34px;padding:0 12px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.inp{height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;background:#fff}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--ink2)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:5px 12px;border-radius:999px;white-space:nowrap}
+.g1{background:#E3E7EE;color:#2B3440}.g2{background:#CFE0F7;color:#123E80}.g3{background:#F6D9B8;color:#6B3A05}.g4{background:#2B3440;color:#fff}
+table{width:100%;border-collapse:collapse;text-align:left}
+th{background:var(--bg);font-size:12px;color:var(--ink2);font-weight:700;padding:10px 14px;white-space:nowrap}
+td{padding:10px 14px;border-top:1px solid #E8EBF0;vertical-align:middle}
+.tbox{overflow-x:auto}
+.muted{color:var(--ink2);font-size:13px}
+/* 로그인 */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+#login form{width:100%;max-width:380px;padding:32px;display:flex;flex-direction:column;gap:16px}
+/* 앱 */
+#app{display:flex;flex-wrap:wrap;min-height:100vh}
+nav{flex:1 1 220px;max-width:100%;background:var(--navy);color:#fff;padding:24px 16px;display:flex;flex-direction:column;gap:20px}
+nav .menu{display:flex;flex-direction:column;gap:4px}
+nav .menu button{display:block;width:100%;text-align:left;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:#fff}
+nav .menu button.on{background:#fff;color:var(--navy);font-weight:700}
+nav .usage{margin-top:auto;padding:12px;border-radius:8px;background:var(--navy2);display:flex;flex-direction:column;gap:8px}
+.bar{height:8px;border-radius:4px;background:#E3E7EE;overflow:hidden}.bar>div{height:8px;background:var(--blue)}
+nav .bar{background:#3A4C6E}nav .bar>div{background:#7FB2FF}
+main{flex:999 1 560px;min-width:0;padding:24px 28px;display:flex;flex-direction:column;gap:16px}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:22px}
+h2{margin:0;font-size:16px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.split{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.tree{flex:1 1 240px;max-width:320px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.tree .team{font-size:12px;font-weight:700;color:var(--ink2);padding:12px 8px 4px}
+.tree button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:9px 8px;border:0;border-radius:8px;background:transparent;color:var(--ink)}
+.tree button:hover{background:var(--bg)}
+.tree button.on{background:var(--soft);font-weight:700}
+.files{flex:999 1 480px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.drop{border:2px dashed var(--line2);border-radius:12px;padding:14px;text-align:center;color:var(--ink2)}
+.drop.over{border-color:var(--blue);background:var(--soft)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.kpi{padding:16px}.kpi b{display:block;font-size:20px}
+.chart{display:flex;align-items:flex-end;gap:18px;height:240px;padding:0 8px;border-bottom:1px solid var(--line2);min-width:480px}
+.chart .col{flex:1 1 0;display:flex;align-items:flex-end;justify-content:center;gap:4px}
+.chart .b{width:24px;border-radius:4px 4px 0 0;position:relative}
+.chart .b span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap;padding-bottom:2px}
+.labels{display:flex;gap:18px;padding:6px 8px 0;min-width:480px}.labels div{flex:1 1 0;text-align:center;font-size:12px;color:var(--ink2)}
+.seg{display:inline-flex;gap:4px;padding:6px;border-radius:12px;background:#E3E7EE}
+.seg button{height:36px;padding:0 18px;border:0;border-radius:8px;background:transparent}
+.seg button.on{background:#fff;font-weight:700}
+.up{padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+/* 대화상자 */
+dialog{border:0;border-radius:14px;padding:0;width:min(520px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(22,35,58,.45)}
+dialog .dbody{padding:22px;display:flex;flex-direction:column;gap:14px}
+dialog .dfoot{display:flex;justify-content:flex-end;gap:8px;padding:0 22px 20px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;max-width:90vw;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+#toast.err{background:var(--red)}
+@media (max-width:700px){main{padding:16px}}
+</style>
+</head>
+<body>
+
+<section id="login" class="hide">
+  <form class="card" id="loginForm">
+    <div>
+      <h1>자료관리 웹하드</h1>
+      <div class="muted">테스트 버전 · 사번으로 로그인</div>
+    </div>
+    <label class="f">사번<input class="inp" id="lgEmp" autocomplete="username" required></label>
+    <label class="f">비밀번호<input class="inp" id="lgPw" type="password" autocomplete="current-password" required></label>
+    <button class="btn pri" id="lgBtn" type="submit">로그인</button>
+    <div class="muted" id="lgMsg"></div>
+  </form>
+</section>
+
+<div id="app" class="hide">
+  <nav aria-label="주 메뉴">
+    <div style="padding:0 8px">
+      <div style="font-size:18px;font-weight:700">자료관리 웹하드</div>
+      <div style="font-size:12px;color:#B9C4D6" id="navWho"></div>
+    </div>
+    <div class="menu" id="menu">
+      <button data-v="files" class="on">자료실</button>
+      <button data-v="logs">이력 조회</button>
+      <button data-v="stats">용량 통계</button>
+      <button data-v="trash">휴지통</button>
+      <button data-v="admin" class="hide" id="menuAdmin">관리자 설정</button>
+    </div>
+    <div class="usage" id="navUsage"></div>
+    <div class="row" style="padding:0 4px">
+      <button class="btn sm" id="btnPw" style="background:transparent;color:#fff;border-color:#3A4C6E">비밀번호 변경</button>
+      <button class="btn sm" id="btnOut" style="background:transparent;color:#fff;border-color:#3A4C6E">로그아웃</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- 자료실 -->
+    <section id="v-files">
+      <div class="head">
+        <div>
+          <div class="muted" id="crumb"></div>
+          <h1 id="fTitle">자료실</h1>
+        </div>
+        <input class="inp" id="search" type="search" placeholder="이 폴더에서 파일명 검색" aria-label="파일 검색" style="width:240px">
+      </div>
+      <div class="split" style="margin-top:16px">
+        <div class="card tree" id="tree" aria-label="폴더"></div>
+        <div class="files">
+          <div class="row">
+            <button class="btn pri" id="btnUpload">업로드</button>
+            <input type="file" id="fileInput" multiple class="hide">
+            <button class="btn" id="btnNewFolder">새 폴더</button>
+            <button class="btn" id="btnFolderSet">폴더 설정</button>
+            <button class="btn" id="btnShare">공유 지정</button>
+            <div class="muted" id="folderInfo" style="margin-left:auto"></div>
+          </div>
+          <div class="drop" id="drop">여기로 파일을 끌어다 놓아도 올라갑니다</div>
+          <div id="uploads" style="display:flex;flex-direction:column;gap:8px"></div>
+          <div class="card tbox">
+            <table>
+              <thead><tr><th>파일명</th><th>버전</th><th>크기</th><th>올린 사람</th><th>수정일</th><th>경로</th><th></th></tr></thead>
+              <tbody id="fileRows"></tbody>
+            </table>
+          </div>
+          <div class="muted">다운로드는 60초짜리 링크로 받으며, 받을 때마다 이력에 남습니다.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 이력 -->
+    <section id="v-logs" class="hide">
+      <div class="head">
+        <div><h1>이력 조회</h1><div class="muted" id="logScope"></div></div>
+        <button class="btn" id="btnCsv">엑셀(CSV) 내려받기</button>
+      </div>
+      <div class="card row" style="padding:14px;margin-top:16px;align-items:flex-end">
+        <label class="f">시작일<input class="inp" type="date" id="lgFrom"></label>
+        <label class="f">종료일<input class="inp" type="date" id="lgTo"></label>
+        <label class="f">동작
+          <select class="inp" id="lgAct">
+            <option value="">전체</option>
+            <option value="upload">업로드</option>
+            <option value="sync_upload">자동 업로드</option>
+            <option value="download">다운로드</option>
+            <option value="trash,restore,purge">삭제·복원</option>
+            <option value="folder_create,folder_change,share_set,share_remove">폴더·공유</option>
+            <option value="member_change,quota_change,settings_change">관리자 변경</option>
+            <option value="login">로그인</option>
+          </select>
+        </label>
+        <label class="f">사용자 이름<input class="inp" id="lgWho" placeholder="일부만 입력"></label>
+        <button class="btn pri" id="btnLogQ">조회</button>
+      </div>
+      <div class="kpis" id="logKpis" style="margin-top:12px"></div>
+      <div class="card tbox" style="margin-top:12px">
+        <table>
+          <thead><tr><th>일시</th><th>사용자</th><th>동작</th><th>파일·대상</th><th>크기</th><th>IP</th><th>내용</th></tr></thead>
+          <tbody id="logRows"></tbody>
+        </table>
+      </div>
+      <div class="muted" style="margin-top:8px">최근 1,000건까지 표시합니다. 이력은 누구도 수정·삭제할 수 없습니다.</div>
+    </section>
+
+    <!-- 통계 -->
+    <section id="v-stats" class="hide">
+      <div class="head">
+        <div><h1>용량 통계</h1><div class="muted" id="stScope"></div></div>
+        <div class="row">
+          <select class="inp" id="stTeam" aria-label="팀 선택"></select>
+          <div class="seg" role="group" aria-label="집계 단위">
+            <button data-u="week" class="on">주간</button>
+            <button data-u="month">월간</button>
+          </div>
+        </div>
+      </div>
+      <div class="kpis" id="stKpis" style="margin-top:16px"></div>
+      <div class="card" style="padding:20px;margin-top:12px">
+        <div class="head" style="margin-bottom:14px">
+          <h2 id="stTitle">주간 업로드·다운로드 용량</h2>
+          <div class="row muted">
+            <span class="row" style="gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:var(--blue)"></span>업로드</span>
+            <span class="row" style="gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:var(--orange)"></span>다운로드</span>
+          </div>
+        </div>
+        <div class="tbox"><div class="chart" id="chart"></div><div class="labels" id="chartLabels"></div></div>
+      </div>
+      <div class="card tbox" style="margin-top:12px">
+        <table>
+          <thead><tr><th>이름</th><th>업로드</th><th>그중 PC 자동</th><th>다운로드</th><th>업로드 건수</th><th>다운로드 건수</th></tr></thead>
+          <tbody id="peopleRows"></tbody>
+        </table>
+      </div>
+      <div class="card tbox" style="margin-top:12px">
+        <table>
+          <thead><tr><th>팀</th><th>보관 용량</th><th>한도</th><th>사용률</th></tr></thead>
+          <tbody id="usageRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 휴지통 -->
+    <section id="v-trash" class="hide">
+      <div class="head"><div><h1>휴지통</h1><div class="muted" id="trInfo"></div></div></div>
+      <div class="card" style="padding:16px 20px;margin-top:16px">
+        <b>삭제 규칙</b>
+        <div>삭제한 파일은 휴지통에 보관되며 그동안 복원할 수 있습니다. 보관 기간이 지나도 자동으로 지워지지 않고, 시스템 관리자가 사유를 적어 완전 삭제해야 사라집니다.</div>
+        <div class="muted">팀원·파트장은 본인이 올린 파일만, 팀장은 팀 파일 전체를 삭제·복원할 수 있습니다.</div>
+      </div>
+      <div class="card tbox" style="margin-top:12px">
+        <table>
+          <thead><tr><th>파일명</th><th>폴더</th><th>크기</th><th>삭제한 사람</th><th>삭제일</th><th>상태</th><th></th></tr></thead>
+          <tbody id="trashRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 관리자 -->
+    <section id="v-admin" class="hide">
+      <div class="head"><h1>관리자 설정</h1></div>
+      <div class="card" style="padding:20px;margin-top:16px;display:flex;flex-direction:column;gap:12px">
+        <h2>운영 정책</h2>
+        <div class="row" style="align-items:flex-end">
+          <label class="f">파일 1개 최대(GB)<input class="inp" id="setMax" type="number" min="0.1" step="0.1" style="width:130px"></label>
+          <label class="f">휴지통 보관일<input class="inp" id="setDays" type="number" min="1" style="width:130px"></label>
+          <label class="f" style="flex:1 1 260px">금지 확장자(쉼표 구분)<input class="inp" id="setExt"></label>
+          <button class="btn pri" id="btnSetSave">저장</button>
+        </div>
+      </div>
+      <div class="card tbox" style="margin-top:12px">
+        <div style="padding:16px 20px 0"><h2>직원</h2><div class="muted">계정 새로 만들기는 다음 단계(서버 함수)에서 추가합니다. 지금은 직급·팀·사용 여부를 바꿀 수 있습니다.</div></div>
+        <table style="margin-top:10px">
+          <thead><tr><th>사번</th><th>이름</th><th>회사</th><th>팀</th><th>직급</th><th>관리자</th><th>사용</th><th>자동 업로드 상한</th><th></th></tr></thead>
+          <tbody id="memRows"></tbody>
+        </table>
+      </div>
+      <div class="card tbox" style="margin-top:12px">
+        <div style="padding:16px 20px 0"><h2>팀 용량 한도</h2></div>
+        <table style="margin-top:10px">
+          <thead><tr><th>회사</th><th>팀</th><th>사용</th><th>한도(GB)</th><th></th></tr></thead>
+          <tbody id="quotaRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg"><form method="dialog"><div class="dbody" id="dlgBody"></div><div class="dfoot" id="dlgFoot"></div></form></dialog>
+<div id="toast" class="hide" role="status"></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import * as tus from 'https://cdn.jsdelivr.net/npm/tus-js-client@4/+esm';
+
+const SB_URL = 'https://dbymktwxokbvfshlztrg.supabase.co';
+const SB_KEY = 'sb_publishable_RHDgmlGV-m946etnPHfXaw_vy2u8uCp';
+const BUCKET = 'wh-files';
+const EMAIL_DOMAIN = '@wh.chm.internal';
+const VERSION = '테스트 1차 · 2026-11-30';
+
+// 같은 주소의 다른 앱과 로그인 정보가 섞이지 않도록 저장 키를 따로 씀
+const sb = createClient(SB_URL, SB_KEY, { auth: { storageKey: 'wh-auth', persistSession: true, autoRefreshToken: true } });
+
+const RANK = { 1: '팀원', 2: '파트장', 3: '팀장', 4: '임원' };
+const GRADE = { 1: '일반', 2: '파트장 이상', 3: '팀장 이상', 4: '임원 전용' };
+const ACT = { upload: '업로드', sync_upload: '자동 업로드', download: '다운로드', trash: '휴지통 이동', restore: '복원', purge: '완전 삭제',
+  folder_create: '폴더 생성', folder_change: '폴더 변경', share_set: '공유 지정', share_remove: '공유 해제', login: '로그인',
+  member_change: '직원 변경', quota_change: '한도 변경', settings_change: '정책 변경' };
+
+const S = { me: null, companies: [], teams: [], members: [], folders: [], folder: null, files: [], settings: {}, unit: 'week', logs: [] };
+const $ = (id) => document.getElementById(id);
+
+// ---------- DOM 도우미 (사용자 입력은 항상 textContent) ----------
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'style') el.style.cssText = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return el;
+}
+const fill = (el, ...kids) => { el.replaceChildren(...kids.flat().filter(Boolean)); };
+function bytes(n) {
+  n = Number(n || 0);
+  if (n < 1024) return n + 'B';
+  const u = ['KB', 'MB', 'GB', 'TB']; let i = -1;
+  do { n /= 1024; i++; } while (n >= 1024 && i < u.length - 1);
+  return (n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2)) + u[i];
+}
+const gb = (n) => (Number(n || 0) / 1073741824);
+function dt(s, withYear) {
+  const d = new Date(s);
+  const p = (x) => String(x).padStart(2, '0');
+  return (withYear ? d.getFullYear() + '.' : '') + p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+const ymd = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+let toastT;
+function toast(msg, err) {
+  const t = $('toast'); t.textContent = msg; t.className = err ? 'err' : ''; clearTimeout(toastT);
+  toastT = setTimeout(() => t.className = 'hide', err ? 6000 : 3000);
+}
+function errMsg(e) { return (e && (e.message || e.error_description || e.error)) || String(e); }
+async function rpc(fn, args) {
+  const { data, error } = await sb.rpc(fn, args || {});
+  if (error) throw new Error(error.message);
+  return data;
+}
+const memberName = (id) => { const m = S.members.find((x) => x.user_id === id); return m ? `${m.name} ${RANK[m.rank]}` : '-'; };
+const teamOf = (id) => S.teams.find((t) => t.id === id);
+const compOf = (id) => S.companies.find((c) => c.id === id);
+const teamLabel = (id) => { const t = teamOf(id); return t ? `${compOf(t.company_id)?.name || ''} ${t.name}` : '-'; };
+const isAdmin = () => !!S.me?.is_admin;
+
+// ---------- 대화상자 ----------
+function dialog(title, bodyNodes, buttons) {
+  return new Promise((resolve) => {
+    const d = $('dlg');
+    fill($('dlgBody'), h('h2', {}, title), bodyNodes);
+    fill($('dlgFoot'), buttons.map((b) => h('button', { class: 'btn ' + (b.cls || ''), value: b.value, type: 'submit' }, b.label)));
+    d.onclose = () => resolve(d.returnValue);
+    d.returnValue = '';
+    d.showModal();
+  });
+}
+
+// ---------- 로그인 ----------
+$('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const emp = $('lgEmp').value.trim(); const pw = $('lgPw').value;
+  $('lgBtn').disabled = true; $('lgMsg').textContent = '확인 중…';
+  const { error } = await sb.auth.signInWithPassword({ email: emp.toLowerCase() + EMAIL_DOMAIN, password: pw });
+  $('lgBtn').disabled = false;
+  if (error) { $('lgMsg').textContent = '사번 또는 비밀번호가 맞지 않습니다.'; return; }
+  $('lgMsg').textContent = '';
+  try { await rpc('wh_record_login'); } catch (err) {
+    await sb.auth.signOut(); $('lgMsg').textContent = '웹하드 사용 권한이 없는 계정입니다.'; return;
+  }
+  start();
+});
+$('btnOut').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+$('btnPw').onclick = async () => {
+  const a = h('input', { class: 'inp', type: 'password', autocomplete: 'new-password' });
+  const b = h('input', { class: 'inp', type: 'password', autocomplete: 'new-password' });
+  const r = await dialog('비밀번호 변경', [h('label', { class: 'f' }, '새 비밀번호 (8자 이상)', a), h('label', { class: 'f' }, '한 번 더', b)],
+    [{ label: '취소', value: '' }, { label: '변경', value: 'ok', cls: 'pri' }]);
+  if (r !== 'ok') return;
+  if (a.value.length < 8 || a.value !== b.value) return toast('8자 이상, 두 칸이 같아야 합니다', true);
+  const { error } = await sb.auth.updateUser({ password: a.value });
+  error ? toast(error.message, true) : toast('비밀번호를 바꿨습니다');
+};
+
+// ---------- 시작 ----------
+async function start() {
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) { $('login').classList.remove('hide'); $('app').classList.add('hide'); return; }
+  const { data: me } = await sb.from('wh_members').select('*').eq('user_id', user.id).maybeSingle();
+  if (!me || !me.active) { await sb.auth.signOut(); $('login').classList.remove('hide'); $('lgMsg').textContent = '웹하드 사용 권한이 없는 계정입니다.'; return; }
+  S.me = me;
+  $('login').classList.add('hide'); $('app').classList.remove('hide');
+  await loadBase();
+  $('navWho').textContent = `${compOf(me.company_id)?.name || ''} ${me.team_id ? teamOf(me.team_id)?.name + ' · ' : ''}${me.name} ${RANK[me.rank]}${me.is_admin ? ' · 관리자' : ''}`;
+  $('menuAdmin').classList.toggle('hide', !me.is_admin);
+  renderTree();
+  const first = S.folders.find((f) => f.team_id === me.team_id && !f.parent_id) || S.folders[0];
+  if (first) openFolder(first.id);
+  refreshNavUsage();
+}
+
+async function loadBase() {
+  const [c, t, m, f, s] = await Promise.all([
+    sb.from('wh_companies').select('*').order('id'),
+    sb.from('wh_teams').select('*').order('id'),
+    sb.from('wh_members').select('*').order('emp_no'),
+    sb.from('wh_folders').select('*').order('id'),
+    sb.from('wh_settings').select('*'),
+  ]);
+  S.companies = c.data || []; S.teams = t.data || []; S.members = m.data || []; S.folders = f.data || [];
+  S.settings = Object.fromEntries((s.data || []).map((x) => [x.key, x.value]));
+}
+
+async function refreshNavUsage() {
+  try {
+    const rows = await rpc('wh_team_usage');
+    const mine = rows.find((r) => r.team_id === S.me.team_id) || rows[0];
+    if (!mine) { fill($('navUsage')); $('navUsage').classList.add('hide'); return; }
+    const pct = Math.min(100, Math.round(mine.used_bytes / mine.quota_bytes * 100));
+    fill($('navUsage'),
+      h('div', { style: 'font-size:12px;color:#B9C4D6' }, `${mine.team_name} 사용량`),
+      h('div', { style: 'font-size:16px;font-weight:700' }, `${bytes(mine.used_bytes)} / ${bytes(mine.quota_bytes)}`),
+      h('div', { class: 'bar', role: 'img', 'aria-label': `팀 용량 ${pct}% 사용` }, h('div', { style: `width:${pct}%` })));
+  } catch (e) { /* 표시만 생략 */ }
+}
+
+// ---------- 메뉴 ----------
+$('menu').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-v]'); if (!b) return;
+  for (const x of $('menu').querySelectorAll('button')) x.classList.toggle('on', x === b);
+  for (const v of ['files', 'logs', 'stats', 'trash', 'admin']) $('v-' + v).classList.toggle('hide', v !== b.dataset.v);
+  ({ files: () => S.folder && openFolder(S.folder.id), logs: initLogs, stats: loadStats, trash: loadTrash, admin: loadAdmin })[b.dataset.v]();
+});
+
+// ---------- 폴더 트리 ----------
+function renderTree() {
+  const byTeam = new Map();
+  for (const f of S.folders) { if (!byTeam.has(f.team_id)) byTeam.set(f.team_id, []); byTeam.get(f.team_id).push(f); }
+  const teamIds = [...byTeam.keys()].sort((a, b) => (a === S.me.team_id ? -1 : b === S.me.team_id ? 1 : a - b));
+  const nodes = [];
+  for (const tid of teamIds) {
+    const list = byTeam.get(tid);
+    const ids = new Set(list.map((f) => f.id));
+    const own = tid === S.me.team_id;
+    nodes.push(h('div', { class: 'team' }, teamLabel(tid) + (own ? ' (내 팀)' : ' (공유·열람)')));
+    // 보이는 상위 폴더가 없으면(공유받은 하위 폴더 등) 맨 위로 올려 보여줌
+    const roots = list.filter((x) => !x.parent_id || !ids.has(x.parent_id));
+    const walk = (items, depth) => {
+      for (const f of items) {
+        nodes.push(h('button', { type: 'button', 'data-id': f.id, class: S.folder?.id === f.id ? 'on' : '', style: `padding-left:${8 + depth * 18}px`, onclick: () => openFolder(f.id) },
+          h('span', {}, f.name + (f.locked ? ' (잠김)' : '')), h('span', { class: 'badge g' + f.min_rank }, GRADE[f.min_rank])));
+        walk(list.filter((x) => x.parent_id === f.id), depth + 1);
+      }
+    };
+    walk(roots, 0);
+  }
+  if (!nodes.length) nodes.push(h('div', { class: 'muted', style: 'padding:8px' }, '볼 수 있는 폴더가 없습니다.'));
+  fill($('tree'), nodes);
+}
+
+function folderPath(f) {
+  const parts = []; let x = f;
+  while (x) { parts.unshift(x.name); x = S.folders.find((y) => y.id === x.parent_id); }
+  return teamLabel(f.team_id) + ' › ' + parts.join(' › ');
+}
+const canWrite = (f) => f && !f.locked && (isAdmin() || (f.team_id === S.me.team_id && S.me.rank >= f.min_rank));
+const canManageFolder = (f) => f && (isAdmin() || (f.team_id === S.me.team_id && S.me.rank >= 3));
+const canNewFolder = (f) => isAdmin() || (S.me.rank >= 3 && (!f || f.team_id === S.me.team_id)) || (S.me.rank === 2 && f && canWrite(f));
+
+async function openFolder(id) {
+  S.folder = S.folders.find((f) => f.id === id);
+  if (!S.folder) return;
+  for (const b of $('tree').querySelectorAll('button[data-id]')) b.classList.toggle('on', Number(b.dataset.id) === id);
+  $('crumb').textContent = folderPath(S.folder);
+  $('fTitle').textContent = S.folder.name;
+  $('btnUpload').disabled = !canWrite(S.folder);
+  $('drop').classList.toggle('hide', !canWrite(S.folder));
+  $('btnNewFolder').disabled = !canNewFolder(S.folder);
+  $('btnFolderSet').disabled = !canManageFolder(S.folder);
+  $('btnShare').disabled = !canManageFolder(S.folder);
+  await loadFiles();
+}
+
+async function loadFiles() {
+  const { data, error } = await sb.from('wh_files').select('*').eq('folder_id', S.folder.id).is('deleted_at', null).order('name');
+  if (error) return toast(error.message, true);
+  S.files = data || [];
+  renderFiles();
+}
+
+function renderFiles() {
+  const q = $('search').value.trim().toLowerCase();
+  const list = S.files.filter((f) => !q || f.name.toLowerCase().includes(q) || memberName(f.uploaded_by).toLowerCase().includes(q));
+  const total = S.files.reduce((a, f) => a + Number(f.size), 0);
+  $('folderInfo').replaceChildren('열람 등급 ', h('b', {}, GRADE[S.folder.min_rank]), ` · 파일 ${S.files.length}개 · ${bytes(total)}${S.folder.locked ? ' · 잠김' : ''}`);
+  fill($('fileRows'), list.length ? list.map((f) => h('tr', {},
+    h('td', { style: 'font-weight:500' }, h('a', { href: '#', onclick: (e) => { e.preventDefault(); fileDetail(f); } }, f.name)),
+    h('td', {}, 'v' + f.current_version),
+    h('td', { style: 'white-space:nowrap' }, bytes(f.size)),
+    h('td', { style: 'white-space:nowrap' }, memberName(f.uploaded_by)),
+    h('td', { style: 'white-space:nowrap' }, dt(f.updated_at)),
+    h('td', { class: 'muted' }, f.via === 'sync' ? 'PC 자동' : '직접'),
+    h('td', { style: 'white-space:nowrap' },
+      h('button', { class: 'btn sm', type: 'button', 'aria-label': f.name + ' 다운로드', onclick: () => download(f.id) }, '다운로드'), ' ',
+      canDelete(f) ? h('button', { class: 'btn sm', type: 'button', 'aria-label': f.name + ' 삭제', onclick: () => trash(f) }, '삭제') : null)))
+    : [h('tr', {}, h('td', { colspan: 7, class: 'muted', style: 'text-align:center;padding:28px' }, q ? '검색 결과가 없습니다.' : '파일이 없습니다.'))]);
+}
+$('search').addEventListener('input', renderFiles);
+const canDelete = (f) => !S.folder.locked && (isAdmin() || (f.created_by === S.me.user_id && S.folder.team_id === S.me.team_id) || (S.me.rank === 3 && S.folder.team_id === S.me.team_id));
+
+// ---------- 업로드 ----------
+$('btnUpload').onclick = () => $('fileInput').click();
+$('fileInput').onchange = (e) => { uploadFiles([...e.target.files]); e.target.value = ''; };
+const drop = $('drop');
+for (const ev of ['dragenter', 'dragover']) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); });
+for (const ev of ['dragleave', 'drop']) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); });
+drop.addEventListener('drop', (e) => uploadFiles([...e.dataTransfer.files]));
+
+async function uploadFiles(files) {
+  if (!canWrite(S.folder)) return toast('이 폴더에 올릴 권한이 없습니다', true);
+  const folder = S.folder;
+  for (const file of files) await uploadOne(file, folder);
+  if (S.folder?.id === folder.id) loadFiles();
+  refreshNavUsage();
+}
+
+async function uploadOne(file, folder) {
+  const pctEl = h('span', { class: 'muted' }, '준비 중');
+  const barIn = h('div', { style: 'width:0%' });
+  const box = h('div', { class: 'card up' },
+    h('div', { class: 'row', style: 'justify-content:space-between' }, h('span', { style: 'font-weight:500' }, `${file.name} · ${bytes(file.size)}`), pctEl),
+    h('div', { class: 'bar' }, barIn));
+  $('uploads').prepend(box);
+  let ticket;
+  try {
+    ticket = await rpc('wh_begin_upload', { p_folder: folder.id, p_name: file.name, p_size: file.size, p_via: 'direct' });
+    const { data: { session } } = await sb.auth.getSession();
+    if (file.size <= 6 * 1024 * 1024) {
+      pctEl.textContent = '올리는 중';
+      const { error } = await sb.storage.from(BUCKET).upload(ticket.path, file, { contentType: file.type || 'application/octet-stream', upsert: false });
+      if (error) throw error;
+      barIn.style.width = '100%';
+    } else {
+      // 대용량: 6MB씩 나눠 올리고 끊기면 이어서 올림
+      await new Promise((resolve, reject) => {
+        const up = new tus.Upload(file, {
+          endpoint: `${SB_URL}/storage/v1/upload/resumable`,
+          retryDelays: [0, 3000, 5000, 10000, 20000, 30000],
+          headers: { authorization: `Bearer ${session.access_token}`, apikey: SB_KEY, 'x-upsert': 'false' },
+          uploadDataDuringCreation: true,
+          removeFingerprintOnSuccess: true,
+          chunkSize: 6 * 1024 * 1024,
+          metadata: { bucketName: BUCKET, objectName: ticket.path, contentType: file.type || 'application/octet-stream', cacheControl: '3600' },
+          onError: reject,
+          onProgress: (sent, total) => {
+            const p = Math.floor(sent / total * 100);
+            barIn.style.width = p + '%'; pctEl.textContent = `이어올리기 ${p}% · ${bytes(sent)} 전송됨`;
+          },
+          onSuccess: resolve,
+        });
+        up.start();
+      });
+    }
+    const done = await rpc('wh_finish_upload', { p_version: ticket.version_id });
+    pctEl.textContent = `완료 · v${done.version}`; barIn.style.width = '100%';
+    setTimeout(() => box.remove(), 4000);
+  } catch (e) {
+    if (ticket) { try { await rpc('wh_cancel_upload', { p_version: ticket.version_id }); } catch (_) {} }
+    pctEl.textContent = '실패: ' + errMsg(e); pctEl.style.color = 'var(--red)';
+    barIn.style.background = 'var(--red)';
+  }
+}
+
+// ---------- 다운로드 ----------
+async function download(fileId, version) {
+  try {
+    const t = await rpc('wh_download', { p_file: fileId, p_version: version ?? null });
+    const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(t.path, 60, { download: t.name });
+    if (error) throw error;
+    const a = h('a', { href: data.signedUrl, download: t.name, style: 'display:none' });
+    document.body.append(a); a.click(); a.remove();
+  } catch (e) { toast('다운로드 실패: ' + errMsg(e), true); }
+}
+
+// ---------- 파일 상세 ----------
+async function fileDetail(f) {
+  const [v, l] = await Promise.all([
+    sb.from('wh_file_versions').select('*').eq('file_id', f.id).order('version', { ascending: false }),
+    sb.from('wh_logs').select('*').eq('file_id', f.id).order('at', { ascending: false }).limit(30),
+  ]);
+  const vt = h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, '버전'), h('th', {}, '크기'), h('th', {}, '올린 사람'), h('th', {}, '일시'), h('th', {}, ''))),
+    h('tbody', {}, (v.data || []).map((x) => h('tr', {}, h('td', {}, 'v' + x.version), h('td', {}, bytes(x.size)), h('td', {}, memberName(x.uploaded_by)),
+      h('td', {}, dt(x.done_at || x.created_at)), h('td', {}, h('button', { class: 'btn sm', type: 'button', onclick: () => download(f.id, x.version) }, '받기'))))));
+  const lt = (l.data || []).length
+    ? h('table', {}, h('tbody', {}, l.data.map((x) => h('tr', {}, h('td', {}, dt(x.at)), h('td', {}, x.user_name || '-'), h('td', {}, ACT[x.action] || x.action)))))
+    : h('div', { class: 'muted' }, '볼 수 있는 이력이 없습니다. (팀원·파트장은 본인 이력만 보입니다)');
+  await dialog(f.name, [h('div', { class: 'muted' }, `${folderPath(S.folder)} · 현재 v${f.current_version}`), h('div', { class: 'tbox' }, vt), h('h2', {}, '이 파일 이력'), h('div', { class: 'tbox' }, lt)],
+    [{ label: '닫기', value: '' }]);
+}
+
+// ---------- 휴지통 ----------
+async function trash(f) {
+  const r = await dialog('휴지통으로 이동', [h('div', {}, `「${f.name}」을(를) 휴지통으로 옮깁니다. 보관 기간 안에는 복원할 수 있습니다.`)],
+    [{ label: '취소', value: '' }, { label: '이동', value: 'ok', cls: 'pri' }]);
+  if (r !== 'ok') return;
+  try { await rpc('wh_trash', { p_file: f.id }); toast('휴지통으로 옮겼습니다'); loadFiles(); } catch (e) { toast(errMsg(e), true); }
+}
+
+async function loadTrash() {
+  const { data, error } = await sb.from('wh_files').select('*').not('deleted_at', 'is', null).order('deleted_at', { ascending: false });
+  if (error) return toast(error.message, true);
+  const days = Number(S.settings.trash_days || 30);
+  const total = (data || []).reduce((a, f) => a + Number(f.size), 0);
+  $('trInfo').textContent = `파일 ${(data || []).length}개 · ${bytes(total)} · 보관 ${days}일`;
+  fill($('trashRows'), (data || []).length ? data.map((f) => {
+    const left = days - Math.floor((Date.now() - new Date(f.deleted_at)) / 86400000);
+    const fo = S.folders.find((x) => x.id === f.folder_id);
+    return h('tr', {},
+      h('td', { style: 'font-weight:500' }, f.name),
+      h('td', { class: 'muted' }, fo ? folderPath(fo) : '-'),
+      h('td', {}, bytes(f.size)),
+      h('td', {}, memberName(f.deleted_by)),
+      h('td', { style: 'white-space:nowrap' }, dt(f.deleted_at)),
+      h('td', {}, left > 0 ? h('span', { class: 'badge g1' }, `${left}일 남음`) : h('span', { class: 'badge g4' }, '기간 만료 · 관리자 확인 대기')),
+      h('td', { style: 'white-space:nowrap' },
+        h('button', { class: 'btn sm', type: 'button', onclick: () => restore(f) }, '복원'), ' ',
+        isAdmin() ? h('button', { class: 'btn sm danger', type: 'button', onclick: () => purge(f) }, '완전 삭제') : null));
+  }) : [h('tr', {}, h('td', { colspan: 7, class: 'muted', style: 'text-align:center;padding:28px' }, '휴지통이 비어 있습니다.'))]);
+}
+async function restore(f) {
+  try { await rpc('wh_restore', { p_file: f.id }); toast('복원했습니다'); loadTrash(); refreshNavUsage(); } catch (e) { toast(errMsg(e), true); }
+}
+async function purge(f) {
+  const why = h('input', { class: 'inp', placeholder: '예: 보관 기간 만료, 팀장 확인 완료' });
+  const r = await dialog('완전 삭제', [h('div', {}, `「${f.name}」의 모든 버전을 저장소에서 지웁니다. 되돌릴 수 없습니다.`), h('label', { class: 'f' }, '삭제 사유 (필수)', why)],
+    [{ label: '취소', value: '' }, { label: '완전 삭제', value: 'ok', cls: 'danger' }]);
+  if (r !== 'ok') return;
+  try {
+    const paths = await rpc('wh_purge', { p_file: f.id, p_reason: why.value });
+    if (paths.length) { const { error } = await sb.storage.from(BUCKET).remove(paths); if (error) throw error; }
+    toast('완전 삭제했습니다'); loadTrash(); refreshNavUsage();
+  } catch (e) { toast(errMsg(e), true); }
+}
+
+// ---------- 폴더 만들기·설정·공유 ----------
+function gradeSelect(min, cur) {
+  const s = h('select', { class: 'inp' });
+  for (let g = min; g <= 4; g++) s.append(h('option', { value: g, selected: g === cur }, GRADE[g]));
+  return s;
+}
+$('btnNewFolder').onclick = async () => {
+  const parent = S.folder;
+  const asChild = h('input', { type: 'checkbox', checked: S.me.rank === 2 && !isAdmin() ? true : false, disabled: S.me.rank === 2 && !isAdmin() });
+  const name = h('input', { class: 'inp', maxlength: 100 });
+  const grade = gradeSelect(1, parent?.min_rank || 1);
+  const r = await dialog('새 폴더', [
+    h('label', { class: 'f' }, '폴더 이름', name),
+    h('label', { class: 'f' }, '열람 등급', grade),
+    parent ? h('label', { class: 'row', style: 'font-weight:500' }, asChild, `「${parent.name}」 안에 만들기`) : null,
+    h('div', { class: 'muted' }, '하위 폴더는 상위 폴더보다 낮은 등급으로 열 수 없습니다.')],
+  [{ label: '취소', value: '' }, { label: '만들기', value: 'ok', cls: 'pri' }]);
+  if (r !== 'ok') return;
+  try {
+    const child = asChild.checked && parent;
+    const id = await rpc('wh_folder_create', { p_team: child ? parent.team_id : (parent?.team_id ?? S.me.team_id), p_parent: child ? parent.id : null, p_name: name.value, p_min_rank: Number(grade.value) });
+    await reloadFolders(); openFolder(id); toast('폴더를 만들었습니다');
+  } catch (e) { toast(errMsg(e), true); }
+};
+async function reloadFolders() {
+  const { data } = await sb.from('wh_folders').select('*').order('id');
+  S.folders = data || []; renderTree();
+}
+$('btnFolderSet').onclick = async () => {
+  const f = S.folder;
+  const parent = S.folders.find((x) => x.id === f.parent_id);
+  const name = h('input', { class: 'inp', value: f.name, maxlength: 100 });
+  const grade = gradeSelect(parent?.min_rank || 1, f.min_rank);
+  const lock = h('input', { type: 'checkbox', checked: f.locked });
+  const r = await dialog('폴더 설정', [h('label', { class: 'f' }, '폴더 이름', name), h('label', { class: 'f' }, '열람 등급', grade),
+    h('label', { class: 'row', style: 'font-weight:500' }, lock, '잠금 (업로드·삭제 금지)')],
+  [{ label: '취소', value: '' }, { label: '저장', value: 'ok', cls: 'pri' }]);
+  if (r !== 'ok') return;
+  try {
+    await rpc('wh_folder_update', { p_id: f.id, p_name: name.value, p_min_rank: Number(grade.value), p_locked: lock.checked });
+    await reloadFolders(); openFolder(f.id); toast('저장했습니다');
+  } catch (e) { toast(errMsg(e), true); }
+};
+$('btnShare').onclick = async () => {
+  const f = S.folder;
+  const { data: shares } = await sb.from('wh_shares').select('*').eq('folder_id', f.id).order('id');
+  const comp = h('select', { class: 'inp' }, S.companies.map((c) => h('option', { value: c.id }, c.name)));
+  const team = h('select', { class: 'inp' });
+  const fillTeams = () => fill(team, h('option', { value: '' }, '회사 전체'), S.teams.filter((t) => t.company_id === Number(comp.value) && t.id !== f.team_id).map((t) => h('option', { value: t.id }, t.name)));
+  comp.onchange = fillTeams; fillTeams();
+  const exp = h('input', { class: 'inp', type: 'date' });
+  const list = (shares || []).length ? h('div', { style: 'display:flex;flex-direction:column;gap:6px' }, shares.map((s) => h('div', { class: 'row', style: 'justify-content:space-between' },
+    h('span', {}, `${compOf(s.target_company_id)?.name} ${s.target_team_id ? teamOf(s.target_team_id)?.name : '전체'}${s.expires_at ? ' · ~' + s.expires_at : ''}`),
+    h('button', { class: 'btn sm', type: 'button', onclick: async () => { try { await rpc('wh_share_remove', { p_share: s.id }); toast('공유를 해제했습니다'); $('dlg').close(); } catch (e) { toast(errMsg(e), true); } } }, '해제'))))
+    : h('div', { class: 'muted' }, '아직 공유한 곳이 없습니다.');
+  const r = await dialog(`공유 지정 · ${f.name}`, [h('h2', { style: 'font-size:14px' }, '현재 공유'), list, h('h2', { style: 'font-size:14px' }, '새로 공유'),
+    h('div', { class: 'row' }, h('label', { class: 'f' }, '회사', comp), h('label', { class: 'f' }, '팀', team), h('label', { class: 'f' }, '만료일(선택)', exp)),
+    h('div', { class: 'muted' }, '공유받은 곳은 이 폴더와 하위 폴더를 열람·다운로드할 수 있고, 올리거나 지울 수는 없습니다.')],
+  [{ label: '닫기', value: '' }, { label: '공유 추가', value: 'ok', cls: 'pri' }]);
+  if (r !== 'ok') return;
+  try { await rpc('wh_share_set', { p_folder: f.id, p_company: Number(comp.value), p_team: team.value ? Number(team.value) : null, p_expires: exp.value || null }); toast('공유를 지정했습니다'); }
+  catch (e) { toast(errMsg(e), true); }
+};
+
+// ---------- 이력 ----------
+function initLogs() {
+  if (!$('lgFrom').value) { const d = new Date(); $('lgTo').value = ymd(d); d.setDate(d.getDate() - 6); $('lgFrom').value = ymd(d); }
+  const m = S.me;
+  $('logScope').textContent = isAdmin() ? '관리자: 전체 이력' : m.rank === 4 ? '임원: 자기 회사 전체 이력' : m.rank === 3 ? '팀장: 자기 팀 전체 이력' : '본인 이력만 볼 수 있습니다';
+  loadLogs();
+}
+$('btnLogQ').onclick = loadLogs;
+async function loadLogs() {
+  const from = new Date($('lgFrom').value + 'T00:00:00'); const to = new Date($('lgTo').value + 'T00:00:00'); to.setDate(to.getDate() + 1);
+  let q = sb.from('wh_logs').select('*').gte('at', from.toISOString()).lt('at', to.toISOString()).order('at', { ascending: false }).limit(1000);
+  if ($('lgAct').value) q = q.in('action', $('lgAct').value.split(','));
+  if ($('lgWho').value.trim()) q = q.ilike('user_name', '%' + $('lgWho').value.trim() + '%');
+  const { data, error } = await q;
+  if (error) return toast(error.message, true);
+  S.logs = data || [];
+  const sum = (acts) => S.logs.filter((l) => acts.includes(l.action));
+  const k = (label, rows, withSize) => h('div', { class: 'card kpi' }, h('div', { class: 'muted' }, label), h('b', {}, `${rows.length}건${withSize ? ' · ' + bytes(rows.reduce((a, l) => a + Number(l.size), 0)) : ''}`));
+  fill($('logKpis'), k('업로드', sum(['upload', 'sync_upload']), true), k('그중 PC 자동', sum(['sync_upload']), true), k('다운로드', sum(['download']), true), k('삭제·복원', sum(['trash', 'restore', 'purge'])));
+  fill($('logRows'), S.logs.length ? S.logs.map((l) => h('tr', {},
+    h('td', { style: 'white-space:nowrap' }, dt(l.at)), h('td', { style: 'white-space:nowrap' }, l.user_name || '-'),
+    h('td', {}, h('span', { class: 'badge ' + ({ upload: 'g2', sync_upload: 'g1', download: 'g3', trash: 'g4', purge: 'g4' }[l.action] || 'g1') }, ACT[l.action] || l.action)),
+    h('td', { style: 'font-weight:500' }, l.file_name || '-'), h('td', { style: 'white-space:nowrap' }, l.size ? bytes(l.size) : '-'),
+    h('td', { class: 'muted' }, l.ip || '-'), h('td', { class: 'muted' }, l.detail || '')))
+    : [h('tr', {}, h('td', { colspan: 7, class: 'muted', style: 'text-align:center;padding:28px' }, '이력이 없습니다.'))]);
+}
+$('btnCsv').onclick = () => {
+  const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const rows = [['일시', '사용자', '동작', '파일·대상', '크기(바이트)', 'IP', '내용']].concat(S.logs.map((l) => [dt(l.at, true), l.user_name, ACT[l.action] || l.action, l.file_name, l.size, l.ip, l.detail]));
+  const blob = new Blob(['﻿' + rows.map((r) => r.map(esc).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = h('a', { href: URL.createObjectURL(blob), download: `웹하드_이력_${$('lgFrom').value}_${$('lgTo').value}.csv` });
+  document.body.append(a); a.click(); a.remove();
+};
+
+// ---------- 통계 ----------
+document.querySelector('.seg').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-u]'); if (!b) return;
+  S.unit = b.dataset.u;
+  for (const x of document.querySelectorAll('.seg button')) x.classList.toggle('on', x === b);
+  loadStats();
+});
+$('stTeam').onchange = loadStats;
+async function loadStats() {
+  const sel = $('stTeam');
+  if (!sel.options.length) {
+    const opts = [h('option', { value: '' }, isAdmin() ? '전체 회사' : S.me.rank === 4 ? '회사 전체' : S.me.rank === 3 ? '내 팀' : '본인')];
+    if (isAdmin() || S.me.rank === 4) for (const t of S.teams.filter((t) => isAdmin() || t.company_id === S.me.company_id)) opts.push(h('option', { value: t.id }, teamLabel(t.id)));
+    fill(sel, opts);
+  }
+  const team = sel.value ? Number(sel.value) : null;
+  const week = S.unit === 'week';
+  $('stTitle').textContent = week ? '주간 업로드·다운로드 용량 (최근 6주)' : '월간 업로드·다운로드 용량 (최근 6개월)';
+  $('stScope').textContent = isAdmin() ? '관리자 범위' : S.me.rank === 4 ? '자기 회사 범위' : S.me.rank === 3 ? '자기 팀 범위' : '본인 범위';
+  try {
+    const [rows, usage] = await Promise.all([rpc('wh_stats', { p_unit: S.unit, p_periods: 6, p_team: team }), rpc('wh_team_usage')]);
+    const max = Math.max(1, ...rows.flatMap((r) => [r.up_bytes, r.down_bytes]));
+    fill($('chart'), rows.map((r) => h('div', { class: 'col' },
+      h('div', { class: 'b', style: `height:${Math.max(2, Math.round(r.up_bytes / max * 200))}px;background:var(--blue)`, title: `업로드 ${bytes(r.up_bytes)}` }, h('span', {}, bytes(r.up_bytes))),
+      h('div', { class: 'b', style: `height:${Math.max(2, Math.round(r.down_bytes / max * 200))}px;background:var(--orange)`, title: `다운로드 ${bytes(r.down_bytes)}` }, h('span', {}, bytes(r.down_bytes))))));
+    fill($('chartLabels'), rows.map((r) => { const d = new Date(r.period + 'T00:00:00'); return h('div', {}, week ? `${d.getMonth() + 1}/${d.getDate()} 주` : `${d.getMonth() + 1}월`); }));
+    const cur = rows[rows.length - 1] || {};
+    fill($('stKpis'),
+      h('div', { class: 'card kpi' }, h('div', { class: 'muted' }, week ? '이번 주 업로드' : '이번 달 업로드'), h('b', {}, `${bytes(cur.up_bytes)} · ${cur.up_count || 0}건`)),
+      h('div', { class: 'card kpi' }, h('div', { class: 'muted' }, week ? '이번 주 다운로드' : '이번 달 다운로드'), h('b', {}, `${bytes(cur.down_bytes)} · ${cur.down_count || 0}건`)),
+      h('div', { class: 'card kpi' }, h('div', { class: 'muted' }, '그중 PC 자동 업로드'), h('b', {}, bytes(cur.sync_bytes))));
+    const from = new Date(cur.period + 'T00:00:00'); const to = new Date(from); week ? to.setDate(to.getDate() + 7) : to.setMonth(to.getMonth() + 1);
+    const people = await rpc('wh_stats_people', { p_from: from.toISOString(), p_to: to.toISOString(), p_team: team });
+    fill($('peopleRows'), people.length ? people.map((p) => h('tr', {}, h('td', { style: 'font-weight:500' }, p.user_name || '-'), h('td', {}, bytes(p.up_bytes)), h('td', {}, bytes(p.sync_bytes)),
+      h('td', {}, bytes(p.down_bytes)), h('td', {}, p.up_count), h('td', {}, p.down_count)))
+      : [h('tr', {}, h('td', { colspan: 6, class: 'muted', style: 'text-align:center;padding:20px' }, week ? '이번 주 기록이 없습니다.' : '이번 달 기록이 없습니다.'))]);
+    fill($('usageRows'), usage.map((u) => { const pct = Math.round(u.used_bytes / u.quota_bytes * 100); return h('tr', {}, h('td', {}, teamLabel(u.team_id)), h('td', {}, bytes(u.used_bytes)), h('td', {}, bytes(u.quota_bytes)),
+      h('td', { style: 'min-width:160px' }, h('div', { class: 'row' }, h('div', { class: 'bar', style: 'flex:1' }, h('div', { style: `width:${Math.min(100, pct)}%;${pct >= 80 ? 'background:var(--red)' : ''}` })), pct + '%'))); }));
+  } catch (e) { toast(errMsg(e), true); }
+}
+
+// ---------- 관리자 ----------
+async function loadAdmin() {
+  if (!isAdmin()) return;
+  const { data: st } = await sb.from('wh_settings').select('*');
+  S.settings = Object.fromEntries((st || []).map((x) => [x.key, x.value]));
+  $('setMax').value = gb(S.settings.max_file_bytes).toFixed(1);
+  $('setDays').value = S.settings.trash_days;
+  $('setExt').value = (S.settings.banned_ext || []).join(', ');
+  const { data: mem } = await sb.from('wh_members').select('*').order('emp_no');
+  S.members = mem || [];
+  fill($('memRows'), S.members.map((m) => h('tr', {}, h('td', {}, m.emp_no), h('td', { style: 'font-weight:500' }, m.name), h('td', {}, compOf(m.company_id)?.name),
+    h('td', {}, m.team_id ? teamOf(m.team_id)?.name : '-'), h('td', {}, RANK[m.rank]), h('td', {}, m.is_admin ? '예' : ''), h('td', {}, m.active ? '사용' : h('b', { style: 'color:var(--red)' }, '차단')),
+    h('td', {}, m.sync_allowed ? gb(m.sync_quota_bytes).toFixed(0) + 'GB' : '허용 안 함'),
+    h('td', {}, h('button', { class: 'btn sm', type: 'button', onclick: () => editMember(m) }, '수정')))));
+  const usage = await rpc('wh_team_usage');
+  fill($('quotaRows'), usage.map((u) => {
+    const inp = h('input', { class: 'inp', type: 'number', min: 1, step: 1, value: gb(u.quota_bytes).toFixed(0), style: 'width:110px', 'aria-label': u.team_name + ' 한도' });
+    return h('tr', {}, h('td', {}, compOf(u.company_id)?.name), h('td', {}, u.team_name), h('td', {}, bytes(u.used_bytes)), h('td', {}, inp),
+      h('td', {}, h('button', { class: 'btn sm', type: 'button', onclick: async () => { try { await rpc('wh_admin_team_quota', { p_team: u.team_id, p_quota_gb: Number(inp.value) }); toast('한도를 바꿨습니다'); } catch (e) { toast(errMsg(e), true); } } }, '저장')));
+  }));
+}
+$('btnSetSave').onclick = async () => {
+  try {
+    const ext = $('setExt').value.split(',').map((s) => s.trim().replace(/^\./, '').toLowerCase()).filter(Boolean);
+    await rpc('wh_admin_settings', { p_max_file_gb: Number($('setMax').value), p_trash_days: Number($('setDays').value), p_banned_ext: ext });
+    toast('정책을 저장했습니다'); loadAdmin();
+  } catch (e) { toast(errMsg(e), true); }
+};
+async function editMember(m) {
+  const name = h('input', { class: 'inp', value: m.name });
+  const comp = h('select', { class: 'inp' }, S.companies.map((c) => h('option', { value: c.id, selected: c.id === m.company_id }, c.name)));
+  const team = h('select', { class: 'inp' });
+  const fillT = () => fill(team, h('option', { value: '' }, '팀 없음(임원 등)'), S.teams.filter((t) => t.company_id === Number(comp.value)).map((t) => h('option', { value: t.id, selected: t.id === m.team_id }, t.name)));
+  comp.onchange = fillT; fillT();
+  const rank = h('select', { class: 'inp' }, [1, 2, 3, 4].map((r) => h('option', { value: r, selected: r === m.rank }, RANK[r])));
+  const adm = h('input', { type: 'checkbox', checked: m.is_admin });
+  const act = h('input', { type: 'checkbox', checked: m.active });
+  const syn = h('input', { type: 'checkbox', checked: m.sync_allowed });
+  const sq = h('input', { class: 'inp', type: 'number', min: 0, value: gb(m.sync_quota_bytes).toFixed(0), style: 'width:110px' });
+  const r = await dialog(`직원 수정 · ${m.emp_no}`, [h('label', { class: 'f' }, '이름', name), h('div', { class: 'row' }, h('label', { class: 'f' }, '회사', comp), h('label', { class: 'f' }, '팀', team), h('label', { class: 'f' }, '직급', rank)),
+    h('label', { class: 'row', style: 'font-weight:500' }, act, '사용 (해제하면 즉시 차단)'), h('label', { class: 'row', style: 'font-weight:500' }, adm, '시스템 관리자'),
+    h('div', { class: 'row' }, h('label', { class: 'row', style: 'font-weight:500' }, syn, 'PC 자동 업로드 허용'), h('label', { class: 'f' }, '상한(GB)', sq))],
+  [{ label: '취소', value: '' }, { label: '저장', value: 'ok', cls: 'pri' }]);
+  if (r !== 'ok') return;
+  try {
+    await rpc('wh_admin_member_update', { p_user: m.user_id, p_name: name.value, p_company: Number(comp.value), p_team: team.value ? Number(team.value) : null,
+      p_rank: Number(rank.value), p_is_admin: adm.checked, p_active: act.checked, p_sync_allowed: syn.checked, p_sync_quota_gb: Number(sq.value) });
+    toast('저장했습니다'); loadAdmin();
+  } catch (e) { toast(errMsg(e), true); }
+}
+
+// ---------- 처음 ----------
+sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { $('app').classList.add('hide'); $('login').classList.remove('hide'); } });
+(async () => {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) start(); else $('login').classList.remove('hide');
+})();
+console.log('자료관리 웹하드', VERSION);
+</script>
+</body>
+</html>
