@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>자료관리 웹하드</title>
+<title>CHM 자료관리 웹하드</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
 :root{--navy:#16233A;--navy2:#22324F;--bg:#F4F5F7;--ink:#1C1E21;--ink2:#4F5763;--line:#DDE1E7;--line2:#C5CAD3;--blue:#1F5FBF;--blue2:#174A96;--soft:#E8F0FC;--orange:#E9A45B;--red:#A32A1E}
@@ -48,10 +48,15 @@ h2{margin:0;font-size:16px}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .split{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
 .tree{flex:1 1 240px;max-width:320px;padding:12px;display:flex;flex-direction:column;gap:2px}
-.tree .team{font-size:12px;font-weight:700;color:var(--ink2);padding:12px 8px 4px}
-.tree button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:9px 8px;border:0;border-radius:8px;background:transparent;color:var(--ink)}
+.tree button{border:0;background:transparent;color:var(--ink);border-radius:8px}
+.tree .co,.tree .tm,.tree .fb{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:9px 8px}
+.tree .co{font-weight:700;font-size:15px}
+.tree .tm{padding-left:22px;font-weight:500}
+.tree .fo{display:flex;align-items:center}
+.tree .cv{width:28px;height:36px;padding:0}
+.tree .fb{flex:1;min-width:0}
 .tree button:hover{background:var(--bg)}
-.tree button.on{background:var(--soft);font-weight:700}
+.tree .fb.on{background:var(--soft);font-weight:700}
 .files{flex:999 1 480px;min-width:0;display:flex;flex-direction:column;gap:12px}
 .drop{border:2px dashed var(--line2);border-radius:12px;padding:14px;text-align:center;color:var(--ink2)}
 .drop.over{border-color:var(--blue);background:var(--soft)}
@@ -81,7 +86,7 @@ dialog .dfoot{display:flex;justify-content:flex-end;gap:8px;padding:0 22px 20px}
 <section id="login" class="hide">
   <form class="card" id="loginForm">
     <div>
-      <h1>자료관리 웹하드</h1>
+      <h1>CHM 자료관리 웹하드</h1>
       <div class="muted">테스트 버전 · 사번으로 로그인</div>
     </div>
     <label class="f">사번<input class="inp" id="lgEmp" autocomplete="username" required></label>
@@ -94,7 +99,7 @@ dialog .dfoot{display:flex;justify-content:flex-end;gap:8px;padding:0 22px 20px}
 <div id="app" class="hide">
   <nav aria-label="주 메뉴">
     <div style="padding:0 8px">
-      <div style="font-size:18px;font-weight:700">자료관리 웹하드</div>
+      <div style="font-size:18px;font-weight:700">CHM 자료관리 웹하드</div>
       <div style="font-size:12px;color:#B9C4D6" id="navWho"></div>
     </div>
     <div class="menu" id="menu">
@@ -245,9 +250,9 @@ dialog .dfoot{display:flex;justify-content:flex-end;gap:8px;padding:0 22px 20px}
         </div>
       </div>
       <div class="card tbox" style="margin-top:12px">
-        <div style="padding:16px 20px 0"><h2>직원</h2><div class="muted">계정 새로 만들기는 다음 단계(서버 함수)에서 추가합니다. 지금은 직급·팀·사용 여부를 바꿀 수 있습니다.</div></div>
+        <div style="padding:16px 20px 0"><h2>직원</h2><div class="muted">계정 새로 만들기는 다음 단계(서버 함수)에서 추가합니다. 지금은 직급·팀·사용 여부와 폴더 생성 권한을 바꿀 수 있습니다.</div></div>
         <table style="margin-top:10px">
-          <thead><tr><th>사번</th><th>이름</th><th>회사</th><th>팀</th><th>직급</th><th>관리자</th><th>사용</th><th>자동 업로드 상한</th><th></th></tr></thead>
+          <thead><tr><th>사번</th><th>이름</th><th>회사</th><th>팀</th><th>직급</th><th>관리자</th><th>사용</th><th>폴더 생성</th><th>자동 업로드 상한</th><th></th></tr></thead>
           <tbody id="memRows"></tbody>
         </table>
       </div>
@@ -273,7 +278,7 @@ const SB_URL = 'https://dbymktwxokbvfshlztrg.supabase.co';
 const SB_KEY = 'sb_publishable_RHDgmlGV-m946etnPHfXaw_vy2u8uCp';
 const BUCKET = 'wh-files';
 const EMAIL_DOMAIN = '@wh.chm.internal';
-const VERSION = '테스트 1차 · 2026-11-30';
+const VERSION = '테스트 2차 · 2026-12-02';
 
 // 같은 주소의 다른 앱과 로그인 정보가 섞이지 않도록 저장 키를 따로 씀
 const sb = createClient(SB_URL, SB_KEY, { auth: { storageKey: 'wh-auth', persistSession: true, autoRefreshToken: true } });
@@ -381,8 +386,9 @@ async function start() {
   await loadBase();
   $('navWho').textContent = `${compOf(me.company_id)?.name || ''} ${me.team_id ? teamOf(me.team_id)?.name + ' · ' : ''}${me.name} ${RANK[me.rank]}${me.is_admin ? ' · 관리자' : ''}`;
   $('menuAdmin').classList.toggle('hide', !me.is_admin);
-  renderTree();
   const first = S.folders.find((f) => f.team_id === me.team_id && !f.parent_id) || S.folders[0];
+  openPathTo(first);
+  renderTree();
   if (first) openFolder(first.id);
   refreshNavUsage();
 }
@@ -390,7 +396,7 @@ async function start() {
 async function loadBase() {
   const [c, t, m, f, s] = await Promise.all([
     sb.from('wh_companies').select('*').order('id'),
-    sb.from('wh_teams').select('*').order('id'),
+    sb.from('wh_teams').select('*').order('company_id').order('sort_order'),
     sb.from('wh_members').select('*').order('emp_no'),
     sb.from('wh_folders').select('*').order('id'),
     sb.from('wh_settings').select('*'),
@@ -421,26 +427,55 @@ $('menu').addEventListener('click', (e) => {
 });
 
 // ---------- 폴더 트리 ----------
+// 펼침 상태: 'c1'(회사), 't3'(팀), 'f12'(하위 폴더가 있는 폴더)
+const OPEN = new Set();
+function toggle(key) { OPEN.has(key) ? OPEN.delete(key) : OPEN.add(key); renderTree(); }
+function openPathTo(f) {
+  if (!f) return;
+  const t = teamOf(f.team_id);
+  if (t) { OPEN.add('c' + t.company_id); OPEN.add('t' + t.id); }
+  let p = S.folders.find((x) => x.id === f.parent_id);
+  while (p) { OPEN.add('f' + p.id); p = S.folders.find((x) => x.id === p.parent_id); }
+}
+const caret = (open) => h('span', { 'aria-hidden': 'true', style: 'display:inline-block;width:14px;color:var(--ink2)' }, open ? '▾' : '▸');
+
 function renderTree() {
   const byTeam = new Map();
   for (const f of S.folders) { if (!byTeam.has(f.team_id)) byTeam.set(f.team_id, []); byTeam.get(f.team_id).push(f); }
-  const teamIds = [...byTeam.keys()].sort((a, b) => (a === S.me.team_id ? -1 : b === S.me.team_id ? 1 : a - b));
   const nodes = [];
-  for (const tid of teamIds) {
-    const list = byTeam.get(tid);
-    const ids = new Set(list.map((f) => f.id));
-    const own = tid === S.me.team_id;
-    nodes.push(h('div', { class: 'team' }, teamLabel(tid) + (own ? ' (내 팀)' : ' (공유·열람)')));
-    // 보이는 상위 폴더가 없으면(공유받은 하위 폴더 등) 맨 위로 올려 보여줌
-    const roots = list.filter((x) => !x.parent_id || !ids.has(x.parent_id));
-    const walk = (items, depth) => {
-      for (const f of items) {
-        nodes.push(h('button', { type: 'button', 'data-id': f.id, class: S.folder?.id === f.id ? 'on' : '', style: `padding-left:${8 + depth * 18}px`, onclick: () => openFolder(f.id) },
-          h('span', {}, f.name + (f.locked ? ' (잠김)' : '')), h('span', { class: 'badge g' + f.min_rank }, GRADE[f.min_rank])));
-        walk(list.filter((x) => x.parent_id === f.id), depth + 1);
-      }
-    };
-    walk(roots, 0);
+  for (const c of S.companies) {
+    // 볼 수 있는 폴더가 있는 팀만 표시 (관리자는 모든 팀)
+    const teams = S.teams.filter((t) => t.company_id === c.id && (isAdmin() || byTeam.has(t.id)));
+    if (!teams.length) continue;
+    const cOpen = OPEN.has('c' + c.id);
+    nodes.push(h('button', { type: 'button', class: 'co', 'aria-expanded': String(cOpen), onclick: () => toggle('c' + c.id) },
+      h('span', {}, caret(cOpen), c.name), h('span', { class: 'muted' }, `${teams.length}개 팀`)));
+    if (!cOpen) continue;
+    for (const t of teams) {
+      const list = byTeam.get(t.id) || [];
+      const tOpen = OPEN.has('t' + t.id);
+      const own = t.id === S.me.team_id;
+      nodes.push(h('button', { type: 'button', class: 'tm', 'aria-expanded': String(tOpen), onclick: () => toggle('t' + t.id) },
+        h('span', {}, caret(tOpen), t.name + (own ? ' (내 팀)' : '')), h('span', { class: 'muted' }, list.length ? `${list.length}` : '')));
+      if (!tOpen) continue;
+      if (!list.length) { nodes.push(h('div', { class: 'muted', style: 'padding:6px 8px 6px 52px' }, '폴더 없음')); continue; }
+      const ids = new Set(list.map((f) => f.id));
+      // 상위 폴더가 안 보이는 경우(공유받은 하위 폴더 등) 맨 위로 올림
+      const roots = list.filter((x) => !x.parent_id || !ids.has(x.parent_id));
+      const walk = (items, depth) => {
+        for (const f of items) {
+          const kids = list.filter((x) => x.parent_id === f.id);
+          const fOpen = OPEN.has('f' + f.id);
+          nodes.push(h('div', { class: 'fo', style: `padding-left:${36 + depth * 18}px` },
+            kids.length ? h('button', { type: 'button', class: 'cv', 'aria-label': `${f.name} 하위 폴더 ${fOpen ? '접기' : '펼치기'}`, 'aria-expanded': String(fOpen), onclick: () => toggle('f' + f.id) }, caret(fOpen))
+                        : h('span', { style: 'display:inline-block;width:28px' }),
+            h('button', { type: 'button', 'data-id': f.id, class: 'fb' + (S.folder?.id === f.id ? ' on' : ''), onclick: () => openFolder(f.id) },
+              h('span', {}, f.name + (f.locked ? ' (잠김)' : '')), h('span', { class: 'badge g' + f.min_rank }, GRADE[f.min_rank]))));
+          if (kids.length && fOpen) walk(kids, depth + 1);
+        }
+      };
+      walk(roots, 0);
+    }
   }
   if (!nodes.length) nodes.push(h('div', { class: 'muted', style: 'padding:8px' }, '볼 수 있는 폴더가 없습니다.'));
   fill($('tree'), nodes);
@@ -453,17 +488,17 @@ function folderPath(f) {
 }
 const canWrite = (f) => f && !f.locked && (isAdmin() || (f.team_id === S.me.team_id && S.me.rank >= f.min_rank));
 const canManageFolder = (f) => f && (isAdmin() || (f.team_id === S.me.team_id && S.me.rank >= 3));
-const canNewFolder = (f) => isAdmin() || (S.me.rank >= 3 && (!f || f.team_id === S.me.team_id)) || (S.me.rank === 2 && f && canWrite(f));
+const canNewFolder = (f) => isAdmin() || (S.me.can_create_folder && S.me.team_id && (!f || f.team_id === S.me.team_id));
 
 async function openFolder(id) {
   S.folder = S.folders.find((f) => f.id === id);
   if (!S.folder) return;
-  for (const b of $('tree').querySelectorAll('button[data-id]')) b.classList.toggle('on', Number(b.dataset.id) === id);
+  openPathTo(S.folder); renderTree();
   $('crumb').textContent = folderPath(S.folder);
   $('fTitle').textContent = S.folder.name;
   $('btnUpload').disabled = !canWrite(S.folder);
   $('drop').classList.toggle('hide', !canWrite(S.folder));
-  $('btnNewFolder').disabled = !canNewFolder(S.folder);
+  $('btnNewFolder').classList.toggle('hide', !canNewFolder(S.folder));
   $('btnFolderSet').disabled = !canManageFolder(S.folder);
   $('btnShare').disabled = !canManageFolder(S.folder);
   await loadFiles();
@@ -631,16 +666,17 @@ async function purge(f) {
 }
 
 // ---------- 폴더 만들기·설정·공유 ----------
-function gradeSelect(min, cur) {
+function gradeSelect(min, cur, max = 4) {
   const s = h('select', { class: 'inp' });
-  for (let g = min; g <= 4; g++) s.append(h('option', { value: g, selected: g === cur }, GRADE[g]));
+  for (let g = min; g <= max; g++) s.append(h('option', { value: g, selected: g === cur }, GRADE[g]));
   return s;
 }
 $('btnNewFolder').onclick = async () => {
   const parent = S.folder;
-  const asChild = h('input', { type: 'checkbox', checked: S.me.rank === 2 && !isAdmin() ? true : false, disabled: S.me.rank === 2 && !isAdmin() });
+  const asChild = h('input', { type: 'checkbox' });
   const name = h('input', { class: 'inp', maxlength: 100 });
-  const grade = gradeSelect(1, parent?.min_rank || 1);
+  const maxG = isAdmin() ? 4 : S.me.rank;
+  const grade = gradeSelect(1, Math.min(parent?.min_rank || 1, maxG), maxG);
   const r = await dialog('새 폴더', [
     h('label', { class: 'f' }, '폴더 이름', name),
     h('label', { class: 'f' }, '열람 등급', grade),
@@ -781,6 +817,7 @@ async function loadAdmin() {
   S.members = mem || [];
   fill($('memRows'), S.members.map((m) => h('tr', {}, h('td', {}, m.emp_no), h('td', { style: 'font-weight:500' }, m.name), h('td', {}, compOf(m.company_id)?.name),
     h('td', {}, m.team_id ? teamOf(m.team_id)?.name : '-'), h('td', {}, RANK[m.rank]), h('td', {}, m.is_admin ? '예' : ''), h('td', {}, m.active ? '사용' : h('b', { style: 'color:var(--red)' }, '차단')),
+    h('td', {}, m.can_create_folder ? '가능' : ''),
     h('td', {}, m.sync_allowed ? gb(m.sync_quota_bytes).toFixed(0) + 'GB' : '허용 안 함'),
     h('td', {}, h('button', { class: 'btn sm', type: 'button', onclick: () => editMember(m) }, '수정')))));
   const usage = await rpc('wh_team_usage');
@@ -805,17 +842,19 @@ async function editMember(m) {
   comp.onchange = fillT; fillT();
   const rank = h('select', { class: 'inp' }, [1, 2, 3, 4].map((r) => h('option', { value: r, selected: r === m.rank }, RANK[r])));
   const adm = h('input', { type: 'checkbox', checked: m.is_admin });
+  const mk = h('input', { type: 'checkbox', checked: m.can_create_folder });
   const act = h('input', { type: 'checkbox', checked: m.active });
   const syn = h('input', { type: 'checkbox', checked: m.sync_allowed });
   const sq = h('input', { class: 'inp', type: 'number', min: 0, value: gb(m.sync_quota_bytes).toFixed(0), style: 'width:110px' });
   const r = await dialog(`직원 수정 · ${m.emp_no}`, [h('label', { class: 'f' }, '이름', name), h('div', { class: 'row' }, h('label', { class: 'f' }, '회사', comp), h('label', { class: 'f' }, '팀', team), h('label', { class: 'f' }, '직급', rank)),
     h('label', { class: 'row', style: 'font-weight:500' }, act, '사용 (해제하면 즉시 차단)'), h('label', { class: 'row', style: 'font-weight:500' }, adm, '시스템 관리자'),
+    h('label', { class: 'row', style: 'font-weight:500' }, mk, '팀 폴더 생성 권한 (자기 팀, 본인 직급 이하 등급만)'),
     h('div', { class: 'row' }, h('label', { class: 'row', style: 'font-weight:500' }, syn, 'PC 자동 업로드 허용'), h('label', { class: 'f' }, '상한(GB)', sq))],
   [{ label: '취소', value: '' }, { label: '저장', value: 'ok', cls: 'pri' }]);
   if (r !== 'ok') return;
   try {
     await rpc('wh_admin_member_update', { p_user: m.user_id, p_name: name.value, p_company: Number(comp.value), p_team: team.value ? Number(team.value) : null,
-      p_rank: Number(rank.value), p_is_admin: adm.checked, p_active: act.checked, p_sync_allowed: syn.checked, p_sync_quota_gb: Number(sq.value) });
+      p_rank: Number(rank.value), p_is_admin: adm.checked, p_active: act.checked, p_sync_allowed: syn.checked, p_sync_quota_gb: Number(sq.value), p_can_create_folder: mk.checked });
     toast('저장했습니다'); loadAdmin();
   } catch (e) { toast(errMsg(e), true); }
 }
@@ -826,7 +865,7 @@ sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { $('app').classLis
   const { data: { session } } = await sb.auth.getSession();
   if (session) start(); else $('login').classList.remove('hide');
 })();
-console.log('자료관리 웹하드', VERSION);
+console.log('CHM 자료관리 웹하드', VERSION);
 </script>
 </body>
 </html>
