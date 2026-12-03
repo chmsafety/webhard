@@ -53,7 +53,7 @@ h2{margin:0;font-size:16px}
 .tree .co{font-weight:700;font-size:15px}
 .tree .tm{padding-left:22px;font-weight:500}
 .tree .fo{display:flex;align-items:center}
-.tree .cv{width:28px;height:36px;padding:0}
+.tree .cv{width:28px;height:36px;padding:0;font-size:16px;font-weight:700;color:var(--blue)}
 .tree .fb{flex:1;min-width:0}
 .tree button:hover{background:var(--bg)}
 .tree .fb.on{background:var(--soft);font-weight:700}
@@ -107,6 +107,7 @@ dialog .dfoot{display:flex;justify-content:flex-end;gap:8px;padding:0 22px 20px}
       <button data-v="logs">이력 조회</button>
       <button data-v="stats">용량 통계</button>
       <button data-v="trash">휴지통</button>
+      <button data-v="sync">PC 자동 업로드</button>
       <button data-v="admin" class="hide" id="menuAdmin">관리자 설정</button>
     </div>
     <div class="usage" id="navUsage"></div>
@@ -133,7 +134,8 @@ dialog .dfoot{display:flex;justify-content:flex-end;gap:8px;padding:0 22px 20px}
             <button class="btn pri" id="btnUpload">업로드</button>
             <input type="file" id="fileInput" multiple class="hide">
             <button class="btn" id="btnNewFolder">새 폴더</button>
-            <button class="btn" id="btnFolderSet">폴더 설정</button>
+            <button class="btn" id="btnFolderSet">이름·등급 변경</button>
+            <button class="btn" id="btnFolderDel">폴더 삭제</button>
             <button class="btn" id="btnShare">공유 지정</button>
             <div class="muted" id="folderInfo" style="margin-left:auto"></div>
           </div>
@@ -237,6 +239,39 @@ dialog .dfoot{display:flex;justify-content:flex-end;gap:8px;padding:0 22px 20px}
       </div>
     </section>
 
+    <!-- PC 자동 업로드 -->
+    <section id="v-sync" class="hide">
+      <div class="head">
+        <div><h1>PC 자동 업로드</h1><div class="muted">내 PC 폴더를 팀 폴더와 연결하면 매일 정해진 시각에 바뀐 파일만 올라갑니다. 하위 폴더도 같은 구조로 올라갑니다.</div></div>
+        <a class="btn pri" id="syncDl" href="chm-webhard-sync.exe" download style="display:inline-flex;align-items:center;text-decoration:none">동기화 프로그램 받기 (Windows)</a>
+      </div>
+      <div class="card" style="padding:16px 20px;margin-top:16px">
+        <b>설치·사용 방법</b>
+        <ol style="margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px">
+          <li>위 버튼으로 프로그램을 받아 실행합니다. "Windows의 PC 보호" 창이 뜨면 <b>추가 정보 → 실행</b>을 누르세요.</li>
+          <li>열린 설정 화면에서 웹하드 사번·비밀번호로 로그인합니다. 바탕화면에 "CHM 웹하드 동기화" 바로가기가 생깁니다.</li>
+          <li><b>폴더 연결 추가</b>에서 내 PC 폴더 → 올라갈 팀 폴더를 고르고, 빼고 싶은 하위 폴더의 체크를 해제한 뒤 저장합니다.</li>
+          <li>매일 정해진 시각에 자동으로 올라갑니다. PC가 꺼져 있었으면 다음에 켤 때 올라갑니다.</li>
+        </ol>
+        <div class="muted" style="margin-top:8px">개인 자료나 민감한 자료가 든 폴더는 연결하지 마세요. 올라간 파일은 그 팀 폴더의 열람 등급대로 팀원에게 바로 보입니다.</div>
+      </div>
+      <div class="kpis" id="syncKpis" style="margin-top:12px"></div>
+      <div class="card tbox" style="margin-top:12px">
+        <div style="padding:16px 20px 0"><h2 id="syncDevTitle">연결된 PC</h2></div>
+        <table style="margin-top:10px">
+          <thead><tr><th>PC 이름</th><th>사용자</th><th>연결일</th><th>마지막 실행</th><th>상태</th><th></th></tr></thead>
+          <tbody id="syncDevRows"></tbody>
+        </table>
+      </div>
+      <div class="card tbox" style="margin-top:12px">
+        <div style="padding:16px 20px 0"><h2>최근 실행 기록</h2></div>
+        <table style="margin-top:10px">
+          <thead><tr><th>실행 시각</th><th>PC</th><th>사용자</th><th>올린 파일</th><th>바뀌지 않음</th><th>실패</th></tr></thead>
+          <tbody id="syncRunRows"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- 관리자 -->
     <section id="v-admin" class="hide">
       <div class="head"><h1>관리자 설정</h1></div>
@@ -278,7 +313,7 @@ const SB_URL = 'https://dbymktwxokbvfshlztrg.supabase.co';
 const SB_KEY = 'sb_publishable_RHDgmlGV-m946etnPHfXaw_vy2u8uCp';
 const BUCKET = 'wh-files';
 const EMAIL_DOMAIN = '@wh.chm.internal';
-const VERSION = '테스트 2차 · 2026-12-02';
+const VERSION = '테스트 5차 · 2026-12-03';
 
 // 같은 주소의 다른 앱과 로그인 정보가 섞이지 않도록 저장 키를 따로 씀
 const sb = createClient(SB_URL, SB_KEY, { auth: { storageKey: 'wh-auth', persistSession: true, autoRefreshToken: true } });
@@ -286,7 +321,7 @@ const sb = createClient(SB_URL, SB_KEY, { auth: { storageKey: 'wh-auth', persist
 const RANK = { 1: '팀원', 2: '파트장', 3: '팀장', 4: '임원' };
 const GRADE = { 1: '일반', 2: '파트장 이상', 3: '팀장 이상', 4: '임원 전용' };
 const ACT = { upload: '업로드', sync_upload: '자동 업로드', download: '다운로드', trash: '휴지통 이동', restore: '복원', purge: '완전 삭제',
-  folder_create: '폴더 생성', folder_change: '폴더 변경', share_set: '공유 지정', share_remove: '공유 해제', login: '로그인',
+  folder_create: '폴더 생성', folder_change: '폴더 변경', folder_delete: '폴더 삭제', folder_restore: '폴더 복원', sync_device_add: 'PC 연결', sync_device_revoke: 'PC 연결 해제', share_set: '공유 지정', share_remove: '공유 해제', login: '로그인',
   member_change: '직원 변경', quota_change: '한도 변경', settings_change: '정책 변경' };
 
 const S = { me: null, companies: [], teams: [], members: [], folders: [], folder: null, files: [], settings: {}, unit: 'week', logs: [] };
@@ -387,9 +422,11 @@ async function start() {
   $('navWho').textContent = `${compOf(me.company_id)?.name || ''} ${me.team_id ? teamOf(me.team_id)?.name + ' · ' : ''}${me.name} ${RANK[me.rank]}${me.is_admin ? ' · 관리자' : ''}`;
   $('menuAdmin').classList.toggle('hide', !me.is_admin);
   const first = S.folders.find((f) => f.team_id === me.team_id && !f.parent_id) || S.folders[0];
+  const myTeam = teamOf(me.team_id);
+  if (myTeam) { OPEN.add('c' + myTeam.company_id); OPEN.add('t' + myTeam.id); }
   openPathTo(first);
   renderTree();
-  if (first) openFolder(first.id);
+  if (first) openFolder(first.id); else showNoFolder();
   refreshNavUsage();
 }
 
@@ -401,7 +438,8 @@ async function loadBase() {
     sb.from('wh_folders').select('*').order('id'),
     sb.from('wh_settings').select('*'),
   ]);
-  S.companies = c.data || []; S.teams = t.data || []; S.members = m.data || []; S.folders = f.data || [];
+  S.companies = c.data || []; S.teams = t.data || []; S.members = m.data || [];
+  setFolders(f.data || []);
   S.settings = Object.fromEntries((s.data || []).map((x) => [x.key, x.value]));
 }
 
@@ -422,8 +460,8 @@ async function refreshNavUsage() {
 $('menu').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-v]'); if (!b) return;
   for (const x of $('menu').querySelectorAll('button')) x.classList.toggle('on', x === b);
-  for (const v of ['files', 'logs', 'stats', 'trash', 'admin']) $('v-' + v).classList.toggle('hide', v !== b.dataset.v);
-  ({ files: () => S.folder && openFolder(S.folder.id), logs: initLogs, stats: loadStats, trash: loadTrash, admin: loadAdmin })[b.dataset.v]();
+  for (const v of ['files', 'logs', 'stats', 'trash', 'sync', 'admin']) $('v-' + v).classList.toggle('hide', v !== b.dataset.v);
+  ({ files: () => (S.folder ? openFolder(S.folder.id) : showNoFolder()), logs: initLogs, stats: loadStats, trash: loadTrash, sync: loadSync, admin: loadAdmin })[b.dataset.v]();
 });
 
 // ---------- 폴더 트리 ----------
@@ -445,7 +483,7 @@ function renderTree() {
   const nodes = [];
   for (const c of S.companies) {
     // 볼 수 있는 폴더가 있는 팀만 표시 (관리자는 모든 팀)
-    const teams = S.teams.filter((t) => t.company_id === c.id && (isAdmin() || byTeam.has(t.id)));
+    const teams = S.teams.filter((t) => t.company_id === c.id && (isAdmin() || byTeam.has(t.id) || t.id === S.me.team_id));
     if (!teams.length) continue;
     const cOpen = OPEN.has('c' + c.id);
     nodes.push(h('button', { type: 'button', class: 'co', 'aria-expanded': String(cOpen), onclick: () => toggle('c' + c.id) },
@@ -455,10 +493,17 @@ function renderTree() {
       const list = byTeam.get(t.id) || [];
       const tOpen = OPEN.has('t' + t.id);
       const own = t.id === S.me.team_id;
-      nodes.push(h('button', { type: 'button', class: 'tm', 'aria-expanded': String(tOpen), onclick: () => toggle('t' + t.id) },
-        h('span', {}, caret(tOpen), t.name + (own ? ' (내 팀)' : '')), h('span', { class: 'muted' }, list.length ? `${list.length}` : '')));
+      nodes.push(h('div', { class: 'fo' },
+        h('button', { type: 'button', class: 'tm', style: 'flex:1;min-width:0', 'aria-expanded': String(tOpen), onclick: () => toggle('t' + t.id) },
+          h('span', {}, caret(tOpen), t.name + (own ? ' (내 팀)' : '')), h('span', { class: 'muted' }, list.length ? `${list.length}` : '')),
+        canCreateIn(t.id) ? h('button', { type: 'button', class: 'cv', title: `${t.name}에 상위 폴더 만들기`, 'aria-label': `${t.name}에 상위 폴더 만들기`, onclick: () => newFolder(t.id, null) }, '+') : null));
       if (!tOpen) continue;
-      if (!list.length) { nodes.push(h('div', { class: 'muted', style: 'padding:6px 8px 6px 52px' }, '폴더 없음')); continue; }
+      if (!list.length) {
+        nodes.push(canCreateIn(t.id)
+          ? h('button', { type: 'button', class: 'fb', style: 'padding-left:52px;color:var(--blue)', onclick: () => newFolder(t.id, null) }, '+ 첫 폴더 만들기')
+          : h('div', { class: 'muted', style: 'padding:6px 8px 6px 52px' }, '폴더 없음'));
+        continue;
+      }
       const ids = new Set(list.map((f) => f.id));
       // 상위 폴더가 안 보이는 경우(공유받은 하위 폴더 등) 맨 위로 올림
       const roots = list.filter((x) => !x.parent_id || !ids.has(x.parent_id));
@@ -483,12 +528,28 @@ function renderTree() {
 
 function folderPath(f) {
   const parts = []; let x = f;
-  while (x) { parts.unshift(x.name); x = S.folders.find((y) => y.id === x.parent_id); }
+  while (x) { parts.unshift(x.name); x = (S.allFolders || S.folders).find((y) => y.id === x.parent_id); }
   return teamLabel(f.team_id) + ' › ' + parts.join(' › ');
 }
 const canWrite = (f) => f && !f.locked && (isAdmin() || (f.team_id === S.me.team_id && S.me.rank >= f.min_rank));
-const canManageFolder = (f) => f && (isAdmin() || (f.team_id === S.me.team_id && S.me.rank >= 3));
-const canNewFolder = (f) => isAdmin() || (S.me.can_create_folder && S.me.team_id && (!f || f.team_id === S.me.team_id));
+// 폴더 만들기·이름·등급·삭제: 관리자, 또는 폴더 생성 권한이 있는 자기 팀 사람
+const canCreateIn = (teamId) => isAdmin() || (S.me.can_create_folder && teamId === S.me.team_id);
+const canManageFolder = (f) => f && (isAdmin() || (S.me.can_create_folder && f.team_id === S.me.team_id && S.me.rank >= f.min_rank));
+const canShare = (f) => f && (isAdmin() || (f.team_id === S.me.team_id && S.me.rank >= 3));
+const canNewFolder = (f) => isAdmin() || !!(S.me.can_create_folder && S.me.team_id);
+
+function showNoFolder() {
+  S.folder = null; S.files = [];
+  $('crumb').textContent = '';
+  $('fTitle').textContent = '자료실';
+  $('btnUpload').disabled = true;
+  $('drop').classList.add('hide');
+  $('btnNewFolder').classList.toggle('hide', !canNewFolder());
+  for (const id of ['btnFolderSet', 'btnFolderDel', 'btnShare']) $(id).classList.add('hide');
+  $('folderInfo').textContent = '';
+  fill($('fileRows'), h('tr', {}, h('td', { colspan: 7, class: 'muted', style: 'text-align:center;padding:28px' },
+    canNewFolder() ? '아직 폴더가 없습니다. [새 폴더]나 왼쪽 팀 이름 옆의 + 로 상위 폴더를 만드세요.' : '왼쪽에서 폴더를 고르세요. 볼 수 있는 폴더가 없으면 팀장이나 관리자에게 요청하세요.')));
+}
 
 async function openFolder(id) {
   S.folder = S.folders.find((f) => f.id === id);
@@ -499,8 +560,9 @@ async function openFolder(id) {
   $('btnUpload').disabled = !canWrite(S.folder);
   $('drop').classList.toggle('hide', !canWrite(S.folder));
   $('btnNewFolder').classList.toggle('hide', !canNewFolder(S.folder));
-  $('btnFolderSet').disabled = !canManageFolder(S.folder);
-  $('btnShare').disabled = !canManageFolder(S.folder);
+  $('btnFolderSet').classList.toggle('hide', !canManageFolder(S.folder));
+  $('btnFolderDel').classList.toggle('hide', !canManageFolder(S.folder));
+  $('btnShare').classList.toggle('hide', !canShare(S.folder));
   await loadFiles();
 }
 
@@ -637,7 +699,7 @@ async function loadTrash() {
   $('trInfo').textContent = `파일 ${(data || []).length}개 · ${bytes(total)} · 보관 ${days}일`;
   fill($('trashRows'), (data || []).length ? data.map((f) => {
     const left = days - Math.floor((Date.now() - new Date(f.deleted_at)) / 86400000);
-    const fo = S.folders.find((x) => x.id === f.folder_id);
+    const fo = (S.allFolders || S.folders).find((x) => x.id === f.folder_id);
     return h('tr', {},
       h('td', { style: 'font-weight:500' }, f.name),
       h('td', { class: 'muted' }, fo ? folderPath(fo) : '-'),
@@ -651,7 +713,7 @@ async function loadTrash() {
   }) : [h('tr', {}, h('td', { colspan: 7, class: 'muted', style: 'text-align:center;padding:28px' }, '휴지통이 비어 있습니다.'))]);
 }
 async function restore(f) {
-  try { await rpc('wh_restore', { p_file: f.id }); toast('복원했습니다'); loadTrash(); refreshNavUsage(); } catch (e) { toast(errMsg(e), true); }
+  try { await rpc('wh_restore', { p_file: f.id }); toast('복원했습니다'); await reloadFolders(); loadTrash(); refreshNavUsage(); } catch (e) { toast(errMsg(e), true); }
 }
 async function purge(f) {
   const why = h('input', { class: 'inp', placeholder: '예: 보관 기간 만료, 팀장 확인 완료' });
@@ -671,42 +733,87 @@ function gradeSelect(min, cur, max = 4) {
   for (let g = min; g <= max; g++) s.append(h('option', { value: g, selected: g === cur }, GRADE[g]));
   return s;
 }
-$('btnNewFolder').onclick = async () => {
-  const parent = S.folder;
-  const asChild = h('input', { type: 'checkbox' });
-  const name = h('input', { class: 'inp', maxlength: 100 });
+// 위치: 팀 최상위(상위 폴더) 또는 만들 수 있는 폴더 안(하위 폴더)
+async function newFolder(teamId, parentId) {
   const maxG = isAdmin() ? 4 : S.me.rank;
-  const grade = gradeSelect(1, Math.min(parent?.min_rank || 1, maxG), maxG);
+  const where = h('select', { class: 'inp' });
+  const teamsAllowed = S.teams.filter((t) => canCreateIn(t.id));
+  for (const t of teamsAllowed) {
+    where.append(h('option', { value: `t:${t.id}`, selected: teamId === t.id && !parentId }, `${teamLabel(t.id)} — 상위 폴더로`));
+    for (const f of S.folders.filter((x) => x.team_id === t.id && canManageFolder(x) && !x.locked)) {
+      where.append(h('option', { value: `f:${f.id}`, selected: parentId === f.id }, `${folderPath(f)} — 안에 하위 폴더로`));
+    }
+  }
+  const name = h('input', { class: 'inp', maxlength: 100, placeholder: '예: 2027 채용' });
+  const grade = h('select', { class: 'inp' });
+  const fillGrade = () => {
+    const v = where.value; const par = v.startsWith('f:') ? S.folders.find((x) => x.id === Number(v.slice(2))) : null;
+    const min = par ? par.min_rank : 1; const cur = Number(grade.value) || min;
+    fill(grade, [1, 2, 3, 4].filter((g) => g >= min && g <= maxG).map((g) => h('option', { value: g, selected: g === Math.max(cur, min) }, GRADE[g])));
+  };
+  where.onchange = fillGrade; fillGrade();
   const r = await dialog('새 폴더', [
+    h('label', { class: 'f' }, '만들 위치', where),
     h('label', { class: 'f' }, '폴더 이름', name),
     h('label', { class: 'f' }, '열람 등급', grade),
-    parent ? h('label', { class: 'row', style: 'font-weight:500' }, asChild, `「${parent.name}」 안에 만들기`) : null,
-    h('div', { class: 'muted' }, '하위 폴더는 상위 폴더보다 낮은 등급으로 열 수 없습니다.')],
+    h('div', { class: 'muted' }, '하위 폴더는 상위 폴더보다 낮은 등급으로 열 수 없고, 본인 직급보다 높은 등급은 고를 수 없습니다.')],
   [{ label: '취소', value: '' }, { label: '만들기', value: 'ok', cls: 'pri' }]);
   if (r !== 'ok') return;
+  if (!name.value.trim()) return toast('폴더 이름을 입력하세요', true);
   try {
-    const child = asChild.checked && parent;
-    const id = await rpc('wh_folder_create', { p_team: child ? parent.team_id : (parent?.team_id ?? S.me.team_id), p_parent: child ? parent.id : null, p_name: name.value, p_min_rank: Number(grade.value) });
+    const v = where.value; const isChild = v.startsWith('f:'); const idNum = Number(v.slice(2));
+    const id = await rpc('wh_folder_create', { p_team: isChild ? null : idNum, p_parent: isChild ? idNum : null, p_name: name.value, p_min_rank: Number(grade.value) });
     await reloadFolders(); openFolder(id); toast('폴더를 만들었습니다');
   } catch (e) { toast(errMsg(e), true); }
+}
+$('btnNewFolder').onclick = () => {
+  const f = S.folder;
+  if (f && canManageFolder(f) && !f.locked) newFolder(f.team_id, f.id);
+  else newFolder(f && canCreateIn(f.team_id) ? f.team_id : S.me.team_id, null);
 };
+// S.allFolders: 삭제된 폴더 포함 (휴지통 경로 표시용), S.folders: 살아 있는 폴더만
+function setFolders(list) { S.allFolders = list; S.folders = list.filter((f) => !f.deleted_at); }
 async function reloadFolders() {
   const { data } = await sb.from('wh_folders').select('*').order('id');
-  S.folders = data || []; renderTree();
+  setFolders(data || []); renderTree();
 }
 $('btnFolderSet').onclick = async () => {
   const f = S.folder;
   const parent = S.folders.find((x) => x.id === f.parent_id);
   const name = h('input', { class: 'inp', value: f.name, maxlength: 100 });
-  const grade = gradeSelect(parent?.min_rank || 1, f.min_rank);
+  const grade = gradeSelect(parent?.min_rank || 1, f.min_rank, isAdmin() ? 4 : S.me.rank);
   const lock = h('input', { type: 'checkbox', checked: f.locked });
-  const r = await dialog('폴더 설정', [h('label', { class: 'f' }, '폴더 이름', name), h('label', { class: 'f' }, '열람 등급', grade),
+  const r = await dialog('폴더 이름·등급 변경', [h('div', { class: 'muted' }, folderPath(f)), h('label', { class: 'f' }, '폴더 이름', name), h('label', { class: 'f' }, '열람 등급', grade),
     h('label', { class: 'row', style: 'font-weight:500' }, lock, '잠금 (업로드·삭제 금지)')],
   [{ label: '취소', value: '' }, { label: '저장', value: 'ok', cls: 'pri' }]);
   if (r !== 'ok') return;
   try {
     await rpc('wh_folder_update', { p_id: f.id, p_name: name.value, p_min_rank: Number(grade.value), p_locked: lock.checked });
     await reloadFolders(); openFolder(f.id); toast('저장했습니다');
+  } catch (e) { toast(errMsg(e), true); }
+};
+$('btnFolderDel').onclick = async () => {
+  const f = S.folder;
+  let info;
+  try { info = await rpc('wh_folder_delete_info', { p_id: f.id }); } catch (e) { return toast(errMsg(e), true); }
+  const lines = [h('div', {}, `「${folderPath(f)}」 폴더를 삭제합니다.`)];
+  if (info.folders || info.files) {
+    lines.push(h('div', { class: 'card', style: 'padding:12px 14px' },
+      h('div', {}, `하위 폴더 ${info.folders}개, 파일 ${info.files}건(${bytes(info.bytes)})이 함께 삭제됩니다.`),
+      info.others ? h('div', { style: 'color:var(--red)' }, `그중 ${info.others}건은 다른 사람이 올린 파일입니다.`) : null));
+    lines.push(h('div', { class: 'muted' }, '파일은 휴지통으로 옮겨지고 보관 기간 안에는 복원할 수 있습니다. 파일을 복원하면 폴더도 함께 되살아납니다.'));
+  } else lines.push(h('div', { class: 'muted' }, '빈 폴더입니다.'));
+  const confirmBox = h('input', { type: 'checkbox' });
+  if (info.files) lines.push(h('label', { class: 'row', style: 'font-weight:500' }, confirmBox, '안의 파일까지 휴지통으로 옮기는 것을 확인했습니다'));
+  const r = await dialog('폴더 삭제', lines, [{ label: '취소', value: '' }, { label: '삭제', value: 'ok', cls: 'danger' }]);
+  if (r !== 'ok') return;
+  if (info.files && !confirmBox.checked) return toast('확인란에 체크해야 삭제됩니다', true);
+  try {
+    const res = await rpc('wh_folder_delete', { p_id: f.id });
+    const parent = f.parent_id;
+    await reloadFolders(); toast(res.files ? `폴더를 삭제했습니다. 파일 ${res.files}건은 휴지통에 있습니다` : '폴더를 삭제했습니다');
+    if (parent && S.folders.some((x) => x.id === parent)) openFolder(parent);
+    else { const nx = S.folders.find((x) => x.team_id === f.team_id && !x.parent_id); nx ? openFolder(nx.id) : showNoFolder(); }
   } catch (e) { toast(errMsg(e), true); }
 };
 $('btnShare').onclick = async () => {
@@ -803,6 +910,51 @@ async function loadStats() {
     fill($('usageRows'), usage.map((u) => { const pct = Math.round(u.used_bytes / u.quota_bytes * 100); return h('tr', {}, h('td', {}, teamLabel(u.team_id)), h('td', {}, bytes(u.used_bytes)), h('td', {}, bytes(u.quota_bytes)),
       h('td', { style: 'min-width:160px' }, h('div', { class: 'row' }, h('div', { class: 'bar', style: 'flex:1' }, h('div', { style: `width:${Math.min(100, pct)}%;${pct >= 80 ? 'background:var(--red)' : ''}` })), pct + '%'))); }));
   } catch (e) { toast(errMsg(e), true); }
+}
+
+// ---------- PC 자동 업로드 ----------
+async function loadSync() {
+  const [d, r, u] = await Promise.all([
+    sb.from('wh_sync_devices').select('*').order('created_at', { ascending: false }),
+    sb.from('wh_sync_runs').select('*').order('finished_at', { ascending: false }).limit(50),
+    rpc('wh_my_sync_usage').catch(() => null),
+  ]);
+  if (d.error) return toast(d.error.message, true);
+  const devs = d.data || [], runs = r.data || [];
+  const devName = (id) => devs.find((x) => x.id === id)?.device_name || '-';
+  const lastRun = (id) => runs.find((x) => x.device_id === id);
+  $('syncDevTitle').textContent = isAdmin() ? '연결된 PC (전체 직원)' : '내가 연결한 PC';
+  const active = devs.filter((x) => !x.revoked_at);
+  fill($('syncKpis'),
+    h('div', { class: 'card kpi' }, h('div', { class: 'muted' }, '내 자동 업로드 사용량'), h('b', {}, u ? `${bytes(u.used)} / ${bytes(u.quota)}` : '-')),
+    h('div', { class: 'card kpi' }, h('div', { class: 'muted' }, '사용 허용'), h('b', {}, u ? (u.allowed ? '허용됨' : '허용 안 됨 (관리자 문의)') : '-')),
+    h('div', { class: 'card kpi' }, h('div', { class: 'muted' }, '연결된 PC'), h('b', {}, `${active.length}대`)));
+  fill($('syncDevRows'), devs.length ? devs.map((x) => {
+    const lr = lastRun(x.id);
+    const fails = lr ? (lr.failed || []).length : 0;
+    return h('tr', {},
+      h('td', { style: 'font-weight:500' }, x.device_name),
+      h('td', {}, memberName(x.user_id)),
+      h('td', { style: 'white-space:nowrap' }, dt(x.created_at)),
+      h('td', { style: 'white-space:nowrap' }, lr ? `${dt(lr.finished_at)} · ${lr.uploaded_count}건${fails ? ' · 실패 ' + fails : ''}` : '아직 없음'),
+      h('td', {}, x.revoked_at ? h('span', { class: 'badge g4' }, '해제됨') : h('span', { class: 'badge g2' }, '사용 중')),
+      h('td', {}, x.revoked_at ? null : h('button', { class: 'btn sm', type: 'button', onclick: () => revokeDevice(x) }, '연결 해제')));
+  }) : [h('tr', {}, h('td', { colspan: 6, class: 'muted', style: 'text-align:center;padding:24px' }, '연결된 PC가 없습니다. 프로그램을 받아 설치하세요.'))]);
+  fill($('syncRunRows'), runs.length ? runs.map((x) => h('tr', {},
+    h('td', { style: 'white-space:nowrap' }, dt(x.finished_at)), h('td', {}, devName(x.device_id)), h('td', {}, memberName(x.user_id)),
+    h('td', {}, `${x.uploaded_count}건 · ${bytes(x.uploaded_bytes)}`), h('td', {}, `${x.skipped_count}건`),
+    h('td', {}, (x.failed || []).length ? h('a', { href: '#', onclick: (e) => { e.preventDefault(); showFails(x); } }, `${x.failed.length}건 보기`) : '0')))
+    : [h('tr', {}, h('td', { colspan: 6, class: 'muted', style: 'text-align:center;padding:24px' }, '실행 기록이 없습니다.'))]);
+}
+async function showFails(run) {
+  await dialog('못 올린 파일', [h('div', { class: 'muted' }, `${dt(run.finished_at)} 실행 · 다음 실행 때 다시 시도합니다`),
+    h('ul', { style: 'margin:0;padding-left:20px' }, run.failed.map((f) => h('li', {}, `${f.path} — ${f.reason}`)))], [{ label: '닫기', value: '' }]);
+}
+async function revokeDevice(x) {
+  const r = await dialog('PC 연결 해제', [h('div', {}, `「${x.device_name}」의 자동 업로드를 멈춥니다. 다시 쓰려면 그 PC에서 다시 로그인해야 합니다. PC를 잃어버렸거나 퇴사·이동한 경우 바로 해제하세요.`)],
+    [{ label: '취소', value: '' }, { label: '연결 해제', value: 'ok', cls: 'danger' }]);
+  if (r !== 'ok') return;
+  try { await rpc('wh_sync_revoke', { p_device: x.id }); toast('연결을 해제했습니다'); loadSync(); } catch (e) { toast(errMsg(e), true); }
 }
 
 // ---------- 관리자 ----------
