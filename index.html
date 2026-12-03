@@ -71,6 +71,11 @@ h2{margin:0;font-size:16px}
 .seg button{height:36px;padding:0 18px;border:0;border-radius:8px;background:transparent}
 .seg button.on{background:#fff;font-weight:700}
 .up{padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.nbadge{display:inline-block;min-width:20px;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--orange);color:var(--navy);font-size:11px;font-weight:700;text-align:center}
+.st{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.st-own{background:#E3E7EE;color:#2B3440}.st-pending{background:#F6D9B8;color:#6B3A05}.st-approved{background:#D5EDDB;color:#1D5B2C}
+.st-rejected{background:#F4D4D0;color:#7A1F15}.st-none,.st-cancelled,.st-expired{background:#EEF0F3;color:#4F5763}
+textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical}
 /* 대화상자 */
 dialog{border:0;border-radius:14px;padding:0;width:min(520px,94vw);max-height:90vh}
 dialog::backdrop{background:rgba(22,35,58,.45)}
@@ -96,6 +101,13 @@ dialog .dfoot{display:flex;justify-content:flex-end;gap:8px;padding:0 22px 20px}
   </form>
 </section>
 
+<section id="linkView" class="hide" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px">
+  <div class="card" style="width:100%;max-width:460px;padding:28px;display:flex;flex-direction:column;gap:14px">
+    <div><div class="muted">CHM 자료관리 웹하드</div><h1>다운로드 승인 요청</h1></div>
+    <div id="linkBody" style="display:flex;flex-direction:column;gap:12px"><div class="muted">요청 내용을 불러오는 중…</div></div>
+  </div>
+</section>
+
 <div id="app" class="hide">
   <nav aria-label="주 메뉴">
     <div style="padding:0 8px">
@@ -104,6 +116,8 @@ dialog .dfoot{display:flex;justify-content:flex-end;gap:8px;padding:0 22px 20px}
     </div>
     <div class="menu" id="menu">
       <button data-v="files" class="on">자료실</button>
+      <button data-v="find">전체 자료 검색</button>
+      <button data-v="req">다운로드 승인<span class="nbadge hide" id="reqBadge"></span></button>
       <button data-v="logs">이력 조회</button>
       <button data-v="stats">용량 통계</button>
       <button data-v="trash">휴지통</button>
@@ -113,6 +127,7 @@ dialog .dfoot{display:flex;justify-content:flex-end;gap:8px;padding:0 22px 20px}
     <div class="usage" id="navUsage"></div>
     <div class="row" style="padding:0 4px">
       <button class="btn sm" id="btnPw" style="background:transparent;color:#fff;border-color:#3A4C6E">비밀번호 변경</button>
+      <button class="btn sm" id="btnPhone" style="background:transparent;color:#fff;border-color:#3A4C6E">휴대폰 번호</button>
       <button class="btn sm" id="btnOut" style="background:transparent;color:#fff;border-color:#3A4C6E">로그아웃</button>
     </div>
   </nav>
@@ -152,6 +167,47 @@ dialog .dfoot{display:flex;justify-content:flex-end;gap:8px;padding:0 22px 20px}
       </div>
     </section>
 
+    <!-- 전체 자료 검색 -->
+    <section id="v-find" class="hide">
+      <div class="head">
+        <div><h1>전체 자료 검색</h1>
+          <div class="muted">모든 팀의 자료를 파일 이름으로 찾습니다. 내 팀 자료는 바로 받고, 다른 팀 자료는 올린 사람에게 승인 요청을 보내 승인되면 받을 수 있습니다.</div></div>
+      </div>
+      <form class="card row" id="findForm" style="padding:14px;margin-top:16px">
+        <input class="inp" id="findQ" type="search" placeholder="파일 이름 (2글자 이상)" aria-label="파일 이름 검색" style="flex:1 1 260px">
+        <select class="inp" id="findScope" aria-label="검색 범위">
+          <option value="">전체 팀</option>
+          <option value="mine">내가 받을 수 있는 자료</option>
+          <option value="other">승인이 필요한 자료</option>
+        </select>
+        <button class="btn pri" type="submit">검색</button>
+      </form>
+      <div class="card tbox" style="margin-top:12px">
+        <table>
+          <thead><tr><th>파일명</th><th>위치</th><th>크기</th><th>올린 사람</th><th>수정일</th><th>상태</th><th></th></tr></thead>
+          <tbody id="findRows"><tr><td colspan="7" class="muted" style="text-align:center;padding:28px">파일 이름을 입력해 검색하세요.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="muted" style="margin-top:8px">본인 직급보다 높은 열람 등급 폴더의 자료는 검색되지 않습니다. 승인받은 자료는 승인일부터 <span id="apprDays">7</span>일 동안 최신 버전을 받을 수 있고, 받을 때마다 이력에 남습니다.</div>
+    </section>
+
+    <!-- 다운로드 승인 -->
+    <section id="v-req" class="hide">
+      <div class="head">
+        <div><h1>다운로드 승인</h1><div class="muted" id="reqInfo"></div></div>
+        <div class="seg" role="group" aria-label="요청 목록">
+          <button data-b="in" class="on" type="button">받은 요청</button>
+          <button data-b="out" type="button">보낸 요청</button>
+        </div>
+      </div>
+      <div class="card tbox" style="margin-top:16px">
+        <table>
+          <thead><tr><th>요청일</th><th>파일</th><th>위치</th><th id="reqWhoTh">요청한 사람</th><th>사유·답변</th><th>상태</th><th></th></tr></thead>
+          <tbody id="reqRows"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- 이력 -->
     <section id="v-logs" class="hide">
       <div class="head">
@@ -168,6 +224,7 @@ dialog .dfoot{display:flex;justify-content:flex-end;gap:8px;padding:0 22px 20px}
             <option value="sync_upload">자동 업로드</option>
             <option value="download">다운로드</option>
             <option value="trash,restore,purge">삭제·복원</option>
+            <option value="dl_request,dl_approve,dl_reject,dl_cancel,dl_revoke">다운로드 승인</option>
             <option value="folder_create,folder_change,share_set,share_remove">폴더·공유</option>
             <option value="member_change,quota_change,settings_change">관리자 변경</option>
             <option value="login">로그인</option>
@@ -313,7 +370,7 @@ const SB_URL = 'https://dbymktwxokbvfshlztrg.supabase.co';
 const SB_KEY = 'sb_publishable_RHDgmlGV-m946etnPHfXaw_vy2u8uCp';
 const BUCKET = 'wh-files';
 const EMAIL_DOMAIN = '@wh.chm.internal';
-const VERSION = '테스트 5차 · 2026-12-03';
+const VERSION = '테스트 8차 · 2026-12-03';
 
 // 같은 주소의 다른 앱과 로그인 정보가 섞이지 않도록 저장 키를 따로 씀
 const sb = createClient(SB_URL, SB_KEY, { auth: { storageKey: 'wh-auth', persistSession: true, autoRefreshToken: true } });
@@ -321,8 +378,10 @@ const sb = createClient(SB_URL, SB_KEY, { auth: { storageKey: 'wh-auth', persist
 const RANK = { 1: '팀원', 2: '파트장', 3: '팀장', 4: '임원' };
 const GRADE = { 1: '일반', 2: '파트장 이상', 3: '팀장 이상', 4: '임원 전용' };
 const ACT = { upload: '업로드', sync_upload: '자동 업로드', download: '다운로드', trash: '휴지통 이동', restore: '복원', purge: '완전 삭제',
-  folder_create: '폴더 생성', folder_change: '폴더 변경', folder_delete: '폴더 삭제', folder_restore: '폴더 복원', sync_device_add: 'PC 연결', sync_device_revoke: 'PC 연결 해제', share_set: '공유 지정', share_remove: '공유 해제', login: '로그인',
-  member_change: '직원 변경', quota_change: '한도 변경', settings_change: '정책 변경' };
+  folder_create: '폴더 생성', folder_change: '폴더 변경', folder_delete: '폴더 삭제', folder_restore: '폴더 복원', upload_rejected: '업로드 거절', sync_device_add: 'PC 연결', sync_device_revoke: 'PC 연결 해제', share_set: '공유 지정', share_remove: '공유 해제', login: '로그인',
+  member_change: '직원 변경', quota_change: '한도 변경', settings_change: '정책 변경',
+  dl_request: '승인 요청', dl_approve: '다운로드 승인', dl_reject: '승인 거절', dl_cancel: '요청 취소', dl_revoke: '승인 회수' };
+const FN = 'wh-approve';
 
 const S = { me: null, companies: [], teams: [], members: [], folders: [], folder: null, files: [], settings: {}, unit: 'week', logs: [] };
 const $ = (id) => document.getElementById(id);
@@ -428,6 +487,8 @@ async function start() {
   renderTree();
   if (first) openFolder(first.id); else showNoFolder();
   refreshNavUsage();
+  refreshReqBadge();
+  setInterval(refreshReqBadge, 60000);
 }
 
 async function loadBase() {
@@ -457,11 +518,16 @@ async function refreshNavUsage() {
 }
 
 // ---------- 메뉴 ----------
+const VIEWS = ['files', 'find', 'req', 'logs', 'stats', 'trash', 'sync', 'admin'];
+function showView(v) {
+  for (const x of VIEWS) $('v-' + x).classList.toggle('hide', x !== v);
+  for (const x of $('menu').querySelectorAll('button[data-v]')) x.classList.toggle('on', x.dataset.v === v);
+}
 $('menu').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-v]'); if (!b) return;
   for (const x of $('menu').querySelectorAll('button')) x.classList.toggle('on', x === b);
-  for (const v of ['files', 'logs', 'stats', 'trash', 'sync', 'admin']) $('v-' + v).classList.toggle('hide', v !== b.dataset.v);
-  ({ files: () => (S.folder ? openFolder(S.folder.id) : showNoFolder()), logs: initLogs, stats: loadStats, trash: loadTrash, sync: loadSync, admin: loadAdmin })[b.dataset.v]();
+  showView(b.dataset.v);
+  ({ files: () => (S.folder ? openFolder(S.folder.id) : showNoFolder()), find: initFind, req: loadReq, logs: initLogs, stats: loadStats, trash: loadTrash, sync: loadSync, admin: loadAdmin })[b.dataset.v]();
 });
 
 // ---------- 폴더 트리 ----------
@@ -647,10 +713,20 @@ async function uploadOne(file, folder) {
       });
     }
     const done = await rpc('wh_finish_upload', { p_version: ticket.version_id });
+    if (done && done.rejected) {
+      await sb.storage.from(BUCKET).remove([done.path]).catch(() => {});
+      ticket = null;
+      throw new Error(done.message);
+    }
     pctEl.textContent = `완료 · v${done.version}`; barIn.style.width = '100%';
     setTimeout(() => box.remove(), 4000);
   } catch (e) {
-    if (ticket) { try { await rpc('wh_cancel_upload', { p_version: ticket.version_id }); } catch (_) {} }
+    if (ticket) {
+      try {
+        const p = await rpc('wh_cancel_upload', { p_version: ticket.version_id });
+        if (typeof p === 'string' && p) await sb.storage.from(BUCKET).remove([p]).catch(() => {});
+      } catch (_) {}
+    }
     pctEl.textContent = '실패: ' + errMsg(e); pctEl.style.color = 'var(--red)';
     barIn.style.background = 'var(--red)';
   }
@@ -665,6 +741,172 @@ async function download(fileId, version) {
     const a = h('a', { href: data.signedUrl, download: t.name, style: 'display:none' });
     document.body.append(a); a.click(); a.remove();
   } catch (e) { toast('다운로드 실패: ' + errMsg(e), true); }
+}
+
+// ---------- 전체 자료 검색 · 다운로드 승인 ----------
+const apprDays = () => Number(S.settings.approval_days ?? 7);
+const ST_LABEL = { own: '내 자료', approved: '승인됨', pending: '승인 대기', none: '승인 필요', rejected: '거절', cancelled: '취소됨', expired: '만료·회수' };
+const stBadge = (k, text) => h('span', { class: 'st st-' + k }, text || ST_LABEL[k]);
+
+async function refreshReqBadge() {
+  try {
+    const n = await rpc('wh_request_pending_count');
+    const b = $('reqBadge'); b.textContent = n; b.classList.toggle('hide', !n);
+    b.setAttribute('aria-label', `처리할 요청 ${n}건`);
+  } catch (e) { /* 표시만 생략 */ }
+}
+
+function initFind() {
+  $('apprDays').textContent = apprDays();
+  $('findQ').focus();
+  if (S.findRows) renderFind();
+}
+$('findForm').addEventListener('submit', (e) => { e.preventDefault(); runFind(); });
+$('findScope').addEventListener('change', () => S.findRows && renderFind());
+
+async function runFind() {
+  const q = $('findQ').value.trim();
+  if (q.length < 2) return toast('검색어를 2글자 이상 입력해 주세요', true);
+  fill($('findRows'), h('tr', {}, h('td', { colspan: 7, class: 'muted', style: 'text-align:center;padding:28px' }, '찾는 중…')));
+  try { S.findRows = await rpc('wh_search', { p_q: q }); S.findQ = q; renderFind(); }
+  catch (e) { S.findRows = null; fill($('findRows'), h('tr', {}, h('td', { colspan: 7, class: 'muted', style: 'text-align:center;padding:28px' }, errMsg(e)))); }
+}
+
+function renderFind() {
+  const scope = $('findScope').value;
+  const rows = (S.findRows || []).filter((r) => !scope || (scope === 'mine' ? r.access === 'own' || r.access === 'approved' : r.access !== 'own'));
+  if (!rows.length) {
+    return fill($('findRows'), h('tr', {}, h('td', { colspan: 7, class: 'muted', style: 'text-align:center;padding:28px' }, '검색 결과가 없습니다.')));
+  }
+  fill($('findRows'), rows.map((r) => {
+    const own = r.access === 'own';
+    const folder = own ? S.folders.find((f) => f.id === r.folder_id) : null;
+    let status, actions;
+    if (own) {
+      status = stBadge('own', r.team_id === S.me.team_id ? '내 팀' : '열람 가능');
+      actions = [h('button', { class: 'btn sm', type: 'button', 'aria-label': r.name + ' 다운로드', onclick: () => download(r.file_id) }, '다운로드'),
+        folder ? h('button', { class: 'btn sm', type: 'button', onclick: () => { showView('files'); openFolder(folder.id); } }, '폴더 열기') : null];
+    } else if (r.access === 'approved') {
+      status = stBadge('approved', `승인됨 · ${dt(r.expires_at)}까지`);
+      actions = [h('button', { class: 'btn sm pri', type: 'button', 'aria-label': r.name + ' 다운로드', onclick: () => download(r.file_id) }, '다운로드')];
+    } else if (r.access === 'pending') {
+      status = stBadge('pending');
+      actions = [h('button', { class: 'btn sm', type: 'button', onclick: () => cancelRequest(r.request_id, true) }, '요청 취소')];
+    } else {
+      status = stBadge('none');
+      actions = [h('button', { class: 'btn sm pri', type: 'button', 'aria-label': r.name + ' 승인 요청', onclick: () => askApproval(r) }, '승인 요청')];
+    }
+    return h('tr', {},
+      h('td', { style: 'font-weight:500' }, r.name),
+      h('td', { class: 'muted' }, `${r.company_name} ${r.team_name} › ${r.folder_path}`),
+      h('td', { style: 'white-space:nowrap' }, bytes(r.size)),
+      h('td', { style: 'white-space:nowrap' }, r.uploader_name || '-'),
+      h('td', { style: 'white-space:nowrap' }, dt(r.updated_at)),
+      h('td', {}, status),
+      h('td', { style: 'white-space:nowrap' }, actions.filter(Boolean).flatMap((a, i) => (i ? [' ', a] : [a]))));
+  }));
+}
+
+async function askApproval(r) {
+  const msg = h('textarea', { class: 'inp', maxlength: '500', placeholder: '예) 3분기 현장 점검 보고서 작성에 참고하려고 합니다.' });
+  const ok = await dialog('다운로드 승인 요청', [
+    h('div', {}, h('b', {}, r.name)),
+    h('div', { class: 'muted' }, `${r.company_name} ${r.team_name} › ${r.folder_path} · ${bytes(r.size)}`),
+    h('div', {}, `올린 사람 `, h('b', {}, r.uploader_name || '-'), `에게 요청을 보냅니다. 승인되면 ${apprDays()}일 동안 내려받을 수 있습니다.`),
+    h('label', { class: 'f' }, '요청 사유 (선택, 500자까지)', msg)],
+    [{ label: '취소', value: '' }, { label: '요청 보내기', value: 'ok', cls: 'pri' }]);
+  if (ok !== 'ok') return;
+  let rid;
+  try { rid = await rpc('wh_request_create', { p_file: r.file_id, p_message: msg.value }); }
+  catch (e) { return toast(errMsg(e), true); }
+  const sms = await callFn({ action: 'notify_request', request_id: rid });
+  const who = r.uploader_name || '올린 사람';
+  if (sms.ok && String(sms.sms || '').startsWith('발송')) toast(`${who}에게 승인 요청을 보내고 문자로 알렸습니다`);
+  else toast(`${who}에게 승인 요청을 보냈습니다. 문자는 ${smsWhy(sms)}`, !sms.ok);
+  await runFind();
+}
+
+async function cancelRequest(id, fromFind) {
+  const ok = await dialog('요청 취소', [h('div', {}, '보낸 승인 요청을 취소합니다.')], [{ label: '닫기', value: '' }, { label: '요청 취소', value: 'ok', cls: 'pri' }]);
+  if (ok !== 'ok') return;
+  try { await rpc('wh_request_cancel', { p_id: id }); toast('요청을 취소했습니다'); fromFind ? runFind() : loadReq(); }
+  catch (e) { toast(errMsg(e), true); }
+}
+
+S.box = 'in';
+for (const b of document.querySelectorAll('#v-req .seg button')) b.onclick = () => {
+  S.box = b.dataset.b;
+  for (const x of document.querySelectorAll('#v-req .seg button')) x.classList.toggle('on', x === b);
+  loadReq();
+};
+
+function reqState(r) {
+  if (r.status === 'approved') return new Date(r.expires_at) > new Date() ? 'approved' : 'expired';
+  return r.status;
+}
+
+async function loadReq() {
+  const inbox = S.box === 'in';
+  $('reqWhoTh').textContent = inbox ? '요청한 사람' : '승인할 사람';
+  $('reqInfo').textContent = inbox
+    ? '내가 올린 자료를 다른 팀이 받으려고 보낸 요청입니다. 승인하면 그 사람이 ' + apprDays() + '일 동안 내려받을 수 있습니다.'
+    : '내가 다른 팀 자료를 받으려고 보낸 요청입니다. 승인되면 여기나 전체 자료 검색에서 받을 수 있습니다.';
+  let rows;
+  try { rows = await rpc('wh_request_list', { p_box: S.box }); }
+  catch (e) { return fill($('reqRows'), h('tr', {}, h('td', { colspan: 7, class: 'muted', style: 'text-align:center;padding:28px' }, errMsg(e)))); }
+  refreshReqBadge();
+  if (!rows.length) {
+    return fill($('reqRows'), h('tr', {}, h('td', { colspan: 7, class: 'muted', style: 'text-align:center;padding:28px' }, inbox ? '받은 요청이 없습니다.' : '보낸 요청이 없습니다.')));
+  }
+  fill($('reqRows'), rows.map((r) => {
+    const st = reqState(r);
+    const label = st === 'approved' ? `승인됨 · ${dt(r.expires_at)}까지` : ST_LABEL[st];
+    const acts = [];
+    if (inbox && r.can_decide) {
+      acts.push(h('button', { class: 'btn sm pri', type: 'button', onclick: () => decide(r, true) }, '승인'), ' ',
+                h('button', { class: 'btn sm', type: 'button', onclick: () => decide(r, false) }, '거절'));
+    } else if (inbox && st === 'approved') {
+      acts.push(h('button', { class: 'btn sm', type: 'button', onclick: () => revoke(r) }, '승인 회수'));
+    } else if (!inbox && st === 'pending') {
+      acts.push(h('button', { class: 'btn sm', type: 'button', onclick: () => cancelRequest(r.id) }, '요청 취소'));
+    } else if (!inbox && st === 'approved') {
+      acts.push(h('button', { class: 'btn sm pri', type: 'button', 'aria-label': r.file_name + ' 다운로드', onclick: () => download(r.file_id) }, '다운로드'));
+    }
+    return h('tr', {},
+      h('td', { style: 'white-space:nowrap' }, dt(r.created_at)),
+      h('td', { style: 'font-weight:500' }, r.file_name, h('div', { class: 'muted' }, bytes(r.size))),
+      h('td', { class: 'muted' }, `${r.team_name} › ${r.folder_path}`),
+      h('td', { style: 'white-space:nowrap' }, inbox ? [r.requester_name || '-', h('div', { class: 'muted' }, r.requester_team || '')] : (r.approver_name || '-')),
+      h('td', { style: 'max-width:280px' }, r.message || h('span', { class: 'muted' }, '사유 없음'),
+        r.reply ? h('div', { class: 'muted', style: 'margin-top:4px' }, '답변: ' + r.reply) : null),
+      h('td', {}, stBadge(st, label)),
+      h('td', { style: 'white-space:nowrap' }, acts));
+  }));
+}
+
+async function decide(r, approve) {
+  const reply = h('textarea', { class: 'inp', maxlength: '500', placeholder: approve ? '(선택) 전할 말' : '(선택) 거절 사유' });
+  const ok = await dialog(approve ? '다운로드 승인' : '요청 거절', [
+    h('div', {}, h('b', {}, r.requester_name || '-'), ` (${r.requester_team || ''})님이 `, h('b', {}, r.file_name), ' 을(를) 받으려고 합니다.'),
+    r.message ? h('div', { class: 'muted' }, '요청 사유: ' + r.message) : null,
+    approve ? h('div', {}, `승인하면 지금부터 ${apprDays()}일 동안 이 파일의 최신 버전을 내려받을 수 있습니다. 필요하면 나중에 승인을 회수할 수 있습니다.`) : null,
+    h('label', { class: 'f' }, approve ? '답변 (선택)' : '거절 사유 (선택)', reply)].filter(Boolean),
+    [{ label: '닫기', value: '' }, { label: approve ? '승인' : '거절', value: 'ok', cls: approve ? 'pri' : 'danger' }]);
+  if (ok !== 'ok') return;
+  try { await rpc('wh_request_decide', { p_id: r.id, p_approve: approve, p_reply: reply.value }); }
+  catch (e) { return toast(errMsg(e), true); }
+  const sms = await callFn({ action: 'notify_decision', request_id: r.id });
+  const done = approve ? '승인했습니다' : '거절했습니다';
+  toast(sms.ok && String(sms.sms || '').startsWith('발송') ? `${done}. 요청한 사람에게 문자로 알렸습니다` : `${done}. 문자는 ${smsWhy(sms)}`);
+  loadReq();
+}
+
+async function revoke(r) {
+  const ok = await dialog('승인 회수', [h('div', {}, `${r.requester_name || '-'}님이 「${r.file_name}」을(를) 더 이상 받을 수 없게 합니다. 이미 받은 파일은 회수되지 않습니다.`)],
+    [{ label: '닫기', value: '' }, { label: '승인 회수', value: 'ok', cls: 'danger' }]);
+  if (ok !== 'ok') return;
+  try { await rpc('wh_request_cancel', { p_id: r.id }); toast('승인을 회수했습니다'); loadReq(); }
+  catch (e) { toast(errMsg(e), true); }
 }
 
 // ---------- 파일 상세 ----------
@@ -864,7 +1106,7 @@ async function loadLogs() {
     : [h('tr', {}, h('td', { colspan: 7, class: 'muted', style: 'text-align:center;padding:28px' }, '이력이 없습니다.'))]);
 }
 $('btnCsv').onclick = () => {
-  const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const esc = (v) => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
   const rows = [['일시', '사용자', '동작', '파일·대상', '크기(바이트)', 'IP', '내용']].concat(S.logs.map((l) => [dt(l.at, true), l.user_name, ACT[l.action] || l.action, l.file_name, l.size, l.ip, l.detail]));
   const blob = new Blob(['﻿' + rows.map((r) => r.map(esc).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = h('a', { href: URL.createObjectURL(blob), download: `웹하드_이력_${$('lgFrom').value}_${$('lgTo').value}.csv` });
@@ -971,7 +1213,7 @@ async function loadAdmin() {
     h('td', {}, m.team_id ? teamOf(m.team_id)?.name : '-'), h('td', {}, RANK[m.rank]), h('td', {}, m.is_admin ? '예' : ''), h('td', {}, m.active ? '사용' : h('b', { style: 'color:var(--red)' }, '차단')),
     h('td', {}, m.can_create_folder ? '가능' : ''),
     h('td', {}, m.sync_allowed ? gb(m.sync_quota_bytes).toFixed(0) + 'GB' : '허용 안 함'),
-    h('td', {}, h('button', { class: 'btn sm', type: 'button', onclick: () => editMember(m) }, '수정')))));
+    h('td', { style: 'white-space:nowrap' }, h('button', { class: 'btn sm', type: 'button', onclick: () => editMember(m) }, '수정'), ' ', h('button', { class: 'btn sm', type: 'button', onclick: () => adminPhone(m) }, '휴대폰')))));
   const usage = await rpc('wh_team_usage');
   fill($('quotaRows'), usage.map((u) => {
     const inp = h('input', { class: 'inp', type: 'number', min: 1, step: 1, value: gb(u.quota_bytes).toFixed(0), style: 'width:110px', 'aria-label': u.team_name + ' 한도' });
@@ -1011,9 +1253,84 @@ async function editMember(m) {
   } catch (e) { toast(errMsg(e), true); }
 }
 
+// ---------- 문자 알림 · 문자 링크 승인 ----------
+async function callFn(body) {
+  try {
+    const { data, error } = await sb.functions.invoke(FN, { body });
+    if (error) {
+      let msg = error.message;
+      try { const j = await error.context.json(); msg = j.error || msg; } catch (_) {}
+      return { ok: false, error: msg };
+    }
+    return data || { ok: false, error: '응답 없음' };
+  } catch (e) { return { ok: false, error: errMsg(e) }; }
+}
+function smsWhy(r) {
+  const s = String(r.sms || r.error || '');
+  if (s.includes('휴대폰 번호 없음')) return '받을 사람의 휴대폰 번호가 등록되지 않아 보내지 못했습니다';
+  if (s.includes('한도')) return '한 시간 발송 한도를 넘어 보내지 않았습니다';
+  if (s.includes('꺼짐')) return '알림이 꺼져 있어 보내지 않았습니다';
+  return '보내지 못했습니다' + (s ? ` (${s.replace(/^(실패|보내지 않음):\s*/, '')})` : '');
+}
+
+$('btnPhone').onclick = async () => {
+  const { data } = await sb.from('wh_member_phones').select('phone').eq('user_id', S.me.user_id).maybeSingle();
+  const inp = h('input', { class: 'inp', type: 'tel', inputmode: 'tel', autocomplete: 'tel', value: data?.phone || '', placeholder: '010-1234-5678' });
+  const r = await dialog('휴대폰 번호', [h('div', { class: 'muted' }, '다른 팀이 내 자료의 다운로드 승인을 요청하거나, 내 요청이 처리되면 이 번호로 문자가 옵니다. 번호는 본인과 관리자만 볼 수 있습니다.'),
+    h('label', { class: 'f' }, '휴대폰 번호', inp)], [{ label: '취소', value: '' }, { label: '저장', value: 'ok', cls: 'pri' }]);
+  if (r !== 'ok') return;
+  try { await rpc('wh_set_phone', { p_user: S.me.user_id, p_phone: inp.value }); toast('휴대폰 번호를 저장했습니다'); } catch (e) { toast(errMsg(e), true); }
+};
+
+async function adminPhone(m) {
+  const { data } = await sb.from('wh_member_phones').select('phone').eq('user_id', m.user_id).maybeSingle();
+  const inp = h('input', { class: 'inp', type: 'tel', inputmode: 'tel', value: data?.phone || '', placeholder: '010-1234-5678' });
+  const r = await dialog(`휴대폰 번호 · ${m.name}`, [h('label', { class: 'f' }, '휴대폰 번호 (승인 요청 문자 수신)', inp)], [{ label: '취소', value: '' }, { label: '저장', value: 'ok', cls: 'pri' }]);
+  if (r !== 'ok') return;
+  try { await rpc('wh_set_phone', { p_user: m.user_id, p_phone: inp.value }); toast('저장했습니다'); loadAdmin(); } catch (e) { toast(errMsg(e), true); }
+}
+
+async function linkApprove(token) {
+  $('login').classList.add('hide'); $('app').classList.add('hide'); $('linkView').classList.remove('hide');
+  const body = $('linkBody');
+  const goApp = h('a', { href: location.pathname, class: 'btn', style: 'display:inline-flex;align-items:center;justify-content:center;text-decoration:none' }, '웹하드로 가기');
+  const fail = (msg) => fill(body, h('div', {}, msg), goApp);
+  const v = await callFn({ action: 'view', token });
+  if (!v.ok) return fail(v.error || '요청을 불러오지 못했습니다.');
+  const q = v.request;
+  if (q.status !== 'pending') return fail('이미 처리된 요청입니다.');
+  const reply = h('textarea', { class: 'inp', maxlength: '500', placeholder: '(선택) 전할 말이나 거절 사유' });
+  const info = (k, val) => h('div', { class: 'row', style: 'gap:6px;align-items:baseline' }, h('span', { class: 'muted', style: 'min-width:64px' }, k), h('span', {}, val));
+  const btnOk = h('button', { class: 'btn pri', type: 'button', style: 'flex:1' }, '승인');
+  const btnNo = h('button', { class: 'btn danger', type: 'button', style: 'flex:1' }, '거절');
+  const decide = async (approve) => {
+    btnOk.disabled = btnNo.disabled = true;
+    const r = await callFn({ action: 'decide', token, approve, reply: reply.value });
+    if (!r.ok) { btnOk.disabled = btnNo.disabled = false; return toast(r.error || '처리하지 못했습니다', true); }
+    const sent = String(r.sms || '').startsWith('발송');
+    fill(body, h('div', { style: 'font-size:16px;font-weight:700' }, approve ? '승인했습니다.' : '거절했습니다.'),
+      h('div', {}, approve ? `${q.requester}님이 ${q.days}일 동안 「${q.file_name}」을(를) 받을 수 있습니다.` : `${q.requester}님의 요청을 거절했습니다.`),
+      h('div', { class: 'muted' }, sent ? '요청한 사람에게 결과를 문자로 알렸습니다.' : '요청한 사람은 웹하드의 보낸 요청에서 결과를 볼 수 있습니다.'),
+      h('div', { class: 'muted' }, '승인을 회수하려면 웹하드에 로그인해 다운로드 승인 › 받은 요청에서 하세요.'), goApp);
+  };
+  btnOk.onclick = () => decide(true); btnNo.onclick = () => decide(false);
+  fill(body,
+    h('div', {}, h('b', {}, q.requester), ` (${q.requester_team})님이 ${q.approver}님이 올린 자료를 받으려고 합니다.`),
+    h('div', { class: 'card', style: 'padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--bg)' },
+      info('파일', h('b', {}, q.file_name)), info('크기', bytes(q.size)), info('위치', `${q.team} › ${q.folder}`),
+      info('요청일', dt(q.created_at, true)), info('사유', q.message || '없음')),
+    q.deleted ? h('div', { style: 'color:var(--red)' }, '이 자료는 삭제되어 승인할 수 없습니다. 거절만 할 수 있습니다.') : null,
+    h('div', {}, `승인하면 ${q.days}일 동안 최신 버전을 받을 수 있고, 받을 때마다 이력에 남습니다.`),
+    h('label', { class: 'f' }, '답변 (선택)', reply),
+    h('div', { class: 'row' }, q.deleted ? null : btnOk, btnNo),
+    h('div', { class: 'muted' }, `이 링크는 ${dt(q.link_expires, true)}까지 한 번만 쓸 수 있습니다.`));
+}
+
 // ---------- 처음 ----------
 sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { $('app').classList.add('hide'); $('login').classList.remove('hide'); } });
 (async () => {
+  const m = location.hash.match(/^#a=([A-Za-z0-9_-]{20,64})$/);
+  if (m) { history.replaceState(null, '', location.pathname + location.search); return linkApprove(m[1]); }
   const { data: { session } } = await sb.auth.getSession();
   if (session) start(); else $('login').classList.remove('hide');
 })();
