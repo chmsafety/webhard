@@ -133,6 +133,7 @@ dialog .dfoot{display:flex;justify-content:flex-end;gap:8px;padding:0 22px 20px}
   </nav>
 
   <main>
+    <div class="card hide" id="bsBanner" style="padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-color:var(--orange);background:#FFF7EE"></div>
     <!-- 자료실 -->
     <section id="v-files">
       <div class="head">
@@ -299,22 +300,42 @@ dialog .dfoot{display:flex;justify-content:flex-end;gap:8px;padding:0 22px 20px}
     <!-- PC 자동 업로드 -->
     <section id="v-sync" class="hide">
       <div class="head">
-        <div><h1>PC 자동 업로드</h1><div class="muted">내 PC 폴더를 팀 폴더와 연결하면 매일 정해진 시각에 바뀐 파일만 올라갑니다. 하위 폴더도 같은 구조로 올라갑니다.</div></div>
-        <a class="btn pri" id="syncDl" href="chm-webhard-sync.exe" download style="display:inline-flex;align-items:center;text-decoration:none">동기화 프로그램 받기 (Windows)</a>
+        <div><h1>PC 자동 업로드</h1><div class="muted">설치 프로그램 없이 이 사이트에서 내 PC 폴더를 팀 폴더와 연결합니다. 바뀐 파일만, 하위 폴더까지 같은 구조로 올라갑니다.</div></div>
+        <div class="row">
+          <button class="btn" id="bsRunAll" type="button">지금 모두 실행</button>
+          <button class="btn pri" id="bsAdd" type="button">폴더 연결 추가</button>
+        </div>
+      </div>
+      <div class="card" id="bsUnsupported" style="padding:16px 20px;margin-top:16px;border-color:var(--red)">
+        <b>이 브라우저에서는 쓸 수 없습니다.</b>
+        <div>PC 폴더 연결은 <b>크롬</b>이나 <b>엣지</b>(PC용)에서만 됩니다. 이 주소를 크롬이나 엣지로 열어 주세요.</div>
       </div>
       <div class="card" style="padding:16px 20px;margin-top:16px">
-        <b>설치·사용 방법</b>
+        <b>사용 방법</b>
         <ol style="margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px">
-          <li>위 버튼으로 프로그램을 받아 실행합니다. "Windows의 PC 보호" 창이 뜨면 <b>추가 정보 → 실행</b>을 누르세요.</li>
-          <li>열린 설정 화면에서 웹하드 사번·비밀번호로 로그인합니다. 바탕화면에 "CHM 웹하드 동기화" 바로가기가 생깁니다.</li>
-          <li><b>폴더 연결 추가</b>에서 내 PC 폴더 → 올라갈 팀 폴더를 고르고, 빼고 싶은 하위 폴더의 체크를 해제한 뒤 저장합니다.</li>
-          <li>매일 정해진 시각에 자동으로 올라갑니다. PC가 꺼져 있었으면 다음에 켤 때 올라갑니다.</li>
+          <li><b>폴더 연결 추가</b>를 누르고 내 PC 폴더를 고릅니다. 브라우저가 "파일 보기 허용"을 물으면 <b>파일 보기</b>를 누르세요.</li>
+          <li>올라갈 팀 폴더를 고르고, 빼고 싶은 하위 폴더의 체크를 해제한 뒤 저장합니다. 처음 올라갈 양과 남은 용량이 나옵니다.</li>
+          <li>이 사이트가 열려 있으면 매일 아래 시각에 자동으로 올라갑니다. 그 시각에 닫혀 있었으면 <b>다음에 사이트를 열 때</b> 올라갑니다.</li>
+          <li>브라우저를 다시 열면 폴더 접근 허용을 다시 물을 수 있습니다. 그때 <b>방문할 때마다 허용</b>을 고르면 다음부터 묻지 않습니다.</li>
         </ol>
-        <div class="muted" style="margin-top:8px">개인 자료나 민감한 자료가 든 폴더는 연결하지 마세요. 올라간 파일은 그 팀 폴더의 열람 등급대로 팀원에게 바로 보입니다.</div>
+        <div class="muted" style="margin-top:8px">PC에 아무것도 설치하지 않아 스마트 앱 컨트롤·백신에 막히지 않습니다. 개인 자료나 민감한 자료가 든 폴더는 연결하지 마세요. 올라간 파일은 그 팀 폴더의 열람 등급대로 팀원에게 바로 보입니다.</div>
+      </div>
+      <div class="card" style="padding:16px 20px;margin-top:12px;display:flex;flex-direction:column;gap:10px">
+        <div class="head">
+          <h2>이 PC에 연결한 폴더</h2>
+          <label class="row" style="gap:8px;font-weight:500">매일 자동 실행 시각 <input class="inp" type="time" id="bsTime" style="width:130px"></label>
+        </div>
+        <div id="bsStatus" class="muted"></div>
+        <div class="tbox">
+          <table>
+            <thead><tr><th>내 PC 폴더</th><th>올라갈 웹하드 폴더</th><th>제외</th><th>마지막 실행</th><th>상태</th><th></th></tr></thead>
+            <tbody id="bsRows"></tbody>
+          </table>
+        </div>
       </div>
       <div class="kpis" id="syncKpis" style="margin-top:12px"></div>
       <div class="card tbox" style="margin-top:12px">
-        <div style="padding:16px 20px 0"><h2 id="syncDevTitle">연결된 PC</h2></div>
+        <div style="padding:16px 20px 0"><h2 id="syncDevTitle">연결된 PC</h2><div class="muted">PC를 잃어버렸거나 퇴사·이동한 경우 여기서 연결을 해제하세요.</div></div>
         <table style="margin-top:10px">
           <thead><tr><th>PC 이름</th><th>사용자</th><th>연결일</th><th>마지막 실행</th><th>상태</th><th></th></tr></thead>
           <tbody id="syncDevRows"></tbody>
@@ -370,7 +391,7 @@ const SB_URL = 'https://dbymktwxokbvfshlztrg.supabase.co';
 const SB_KEY = 'sb_publishable_RHDgmlGV-m946etnPHfXaw_vy2u8uCp';
 const BUCKET = 'wh-files';
 const EMAIL_DOMAIN = '@wh.chm.internal';
-const VERSION = '테스트 8차 · 2026-12-03';
+const VERSION = '테스트 9차 · 2026-12-04';
 
 // 같은 주소의 다른 앱과 로그인 정보가 섞이지 않도록 저장 키를 따로 씀
 const sb = createClient(SB_URL, SB_KEY, { auth: { storageKey: 'wh-auth', persistSession: true, autoRefreshToken: true } });
@@ -489,6 +510,7 @@ async function start() {
   refreshNavUsage();
   refreshReqBadge();
   setInterval(refreshReqBadge, 60000);
+  bsBoot();
 }
 
 async function loadBase() {
@@ -527,7 +549,7 @@ $('menu').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-v]'); if (!b) return;
   for (const x of $('menu').querySelectorAll('button')) x.classList.toggle('on', x === b);
   showView(b.dataset.v);
-  ({ files: () => (S.folder ? openFolder(S.folder.id) : showNoFolder()), find: initFind, req: loadReq, logs: initLogs, stats: loadStats, trash: loadTrash, sync: loadSync, admin: loadAdmin })[b.dataset.v]();
+  ({ files: () => (S.folder ? openFolder(S.folder.id) : showNoFolder()), find: initFind, req: loadReq, logs: initLogs, stats: loadStats, trash: loadTrash, sync: () => { loadSync(); bsRender(); }, admin: loadAdmin })[b.dataset.v]();
 });
 
 // ---------- 폴더 트리 ----------
@@ -1181,7 +1203,7 @@ async function loadSync() {
       h('td', { style: 'white-space:nowrap' }, lr ? `${dt(lr.finished_at)} · ${lr.uploaded_count}건${fails ? ' · 실패 ' + fails : ''}` : '아직 없음'),
       h('td', {}, x.revoked_at ? h('span', { class: 'badge g4' }, '해제됨') : h('span', { class: 'badge g2' }, '사용 중')),
       h('td', {}, x.revoked_at ? null : h('button', { class: 'btn sm', type: 'button', onclick: () => revokeDevice(x) }, '연결 해제')));
-  }) : [h('tr', {}, h('td', { colspan: 6, class: 'muted', style: 'text-align:center;padding:24px' }, '연결된 PC가 없습니다. 프로그램을 받아 설치하세요.'))]);
+  }) : [h('tr', {}, h('td', { colspan: 6, class: 'muted', style: 'text-align:center;padding:24px' }, '연결된 PC가 없습니다. 위에서 폴더 연결을 추가하세요.'))]);
   fill($('syncRunRows'), runs.length ? runs.map((x) => h('tr', {},
     h('td', { style: 'white-space:nowrap' }, dt(x.finished_at)), h('td', {}, devName(x.device_id)), h('td', {}, memberName(x.user_id)),
     h('td', {}, `${x.uploaded_count}건 · ${bytes(x.uploaded_bytes)}`), h('td', {}, `${x.skipped_count}건`),
@@ -1193,11 +1215,309 @@ async function showFails(run) {
     h('ul', { style: 'margin:0;padding-left:20px' }, run.failed.map((f) => h('li', {}, `${f.path} — ${f.reason}`)))], [{ label: '닫기', value: '' }]);
 }
 async function revokeDevice(x) {
-  const r = await dialog('PC 연결 해제', [h('div', {}, `「${x.device_name}」의 자동 업로드를 멈춥니다. 다시 쓰려면 그 PC에서 다시 로그인해야 합니다. PC를 잃어버렸거나 퇴사·이동한 경우 바로 해제하세요.`)],
+  const r = await dialog('PC 연결 해제', [h('div', {}, `「${x.device_name}」의 자동 업로드를 멈춥니다. 다시 쓰려면 그 PC에서 폴더를 다시 연결해야 합니다. PC를 잃어버렸거나 퇴사·이동한 경우 바로 해제하세요.`)],
     [{ label: '취소', value: '' }, { label: '연결 해제', value: 'ok', cls: 'danger' }]);
   if (r !== 'ok') return;
   try { await rpc('wh_sync_revoke', { p_device: x.id }); toast('연결을 해제했습니다'); loadSync(); } catch (e) { toast(errMsg(e), true); }
 }
+
+// ---------- PC 자동 업로드 (브라우저 폴더 동기화) ----------
+// 폴더 핸들·올린 파일 기록은 이 브라우저의 IndexedDB에만 저장됩니다.
+const BS = { running: false, prog: null, timer: null };
+const BS_SUPPORTED = typeof window.showDirectoryPicker === 'function';
+const SKIP_DIRS = new Set(['$RECYCLE.BIN', 'System Volume Information', 'node_modules']);
+const SKIP_FILES = new Set(['desktop.ini', 'thumbs.db', '.ds_store']);
+
+const idb = (() => {
+  let dbp;
+  const open = () => dbp || (dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('wh-sync', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => {
+    const t = db.transaction('kv', mode); const st = t.objectStore('kv'); const out = fn(st);
+    t.oncomplete = () => res(out && 'result' in out ? out.result : undefined); t.onerror = () => rej(t.error); }); };
+  return { get: (k) => tx('readonly', (st) => st.get(k)), set: (k, v) => tx('readwrite', (st) => st.put(v, k)), del: (k) => tx('readwrite', (st) => st.delete(k)) };
+})();
+const bsKey = (k) => `${k}:${S.me.user_id}`;
+const bsConns = async () => (await idb.get(bsKey('conns'))) || [];
+const bsSaveConns = (c) => idb.set(bsKey('conns'), c);
+const bsCfg = async () => Object.assign({ time: '12:30', lastDay: '' }, (await idb.get(bsKey('cfg'))) || {});
+const bsSaveCfg = (c) => idb.set(bsKey('cfg'), c);
+const today = () => ymd(new Date());
+
+function bsSetStatus(text, err) { const el = $('bsStatus'); if (el) { el.textContent = text || ''; el.style.color = err ? 'var(--red)' : ''; } }
+function bsBanner(nodes) { const b = $('bsBanner'); if (!nodes) { b.classList.add('hide'); fill(b); return; } fill(b, nodes); b.classList.remove('hide'); }
+
+async function bsDevice(interactive) {
+  let id = await idb.get(bsKey('device'));
+  if (id) {
+    const { data } = await sb.from('wh_sync_devices').select('id,revoked_at').eq('id', id).maybeSingle();
+    if (data && !data.revoked_at) return id;
+    if (!interactive) throw new Error('이 PC의 연결이 해제되었습니다. PC 자동 업로드에서 폴더를 다시 연결해 주세요');
+  }
+  if (!interactive) throw new Error('이 PC가 아직 연결되지 않았습니다');
+  const nm = h('input', { class: 'inp', value: '내 PC', maxlength: '60' });
+  const r = await dialog('이 PC 이름', [h('div', { class: 'muted' }, '연결된 PC 목록에 보일 이름입니다. 예) 인사팀 홍길동 사무실 PC'), h('label', { class: 'f' }, 'PC 이름', nm)],
+    [{ label: '취소', value: '' }, { label: '다음', value: 'ok', cls: 'pri' }]);
+  if (r !== 'ok') return null;
+  id = await rpc('wh_sync_register', { p_name: nm.value.trim() + ' (브라우저)' });
+  await idb.set(bsKey('device'), id);
+  return id;
+}
+
+async function bsPerm(handle, ask) {
+  let st = await handle.queryPermission({ mode: 'read' });
+  if (st !== 'granted' && ask) st = await handle.requestPermission({ mode: 'read' });
+  return st === 'granted';
+}
+
+// 폴더 훑기: 규칙(숨김·임시·실행 파일·크기)에 맞는 파일 목록
+async function bsScan(handle, rules, excludes, onDir) {
+  const files = [], skipped = [];
+  const ex = new Set(excludes || []);
+  const banned = new Set([...(rules.banned_ext || []), 'exe'].map((x) => String(x).toLowerCase()));
+  async function walk(dir, rel) {
+    for await (const [name, h2] of dir.entries()) {
+      const path = rel ? rel + '/' + name : name;
+      if (h2.kind === 'directory') {
+        if (name.startsWith('.') || SKIP_DIRS.has(name)) continue;
+        onDir && onDir(path);
+        if (ex.has(path)) continue;
+        await walk(h2, path);
+      } else {
+        const low = name.toLowerCase();
+        if (name.startsWith('~$') || name.startsWith('.') || low.endsWith('.tmp') || SKIP_FILES.has(low)) continue;
+        const ext = (low.match(/\.([^.]+)$/) || [])[1];
+        if (ext && banned.has(ext)) { skipped.push({ path, reason: '올릴 수 없는 형식' }); continue; }
+        const f = await h2.getFile();
+        if (f.size === 0) continue;
+        if (rules.max_file && f.size > rules.max_file) { skipped.push({ path, reason: '파일 1개 최대 크기 초과' }); continue; }
+        files.push({ path, dir: rel, name, file: f, sig: f.size + ':' + f.lastModified });
+      }
+    }
+  }
+  await walk(handle, '');
+  return { files, skipped };
+}
+
+async function bsAddConn() {
+  if (!BS_SUPPORTED) return toast('크롬이나 엣지에서 열어 주세요', true);
+  if (BS.running) return toast('실행이 끝난 뒤에 추가해 주세요', true);
+  let device;
+  try { device = await bsDevice(true); } catch (e) { return toast(errMsg(e), true); }
+  if (!device) return;
+  let handle;
+  try { handle = await window.showDirectoryPicker({ id: 'whsync', mode: 'read' }); } catch (e) { return; }
+  let targets;
+  try { targets = await rpc('wh_sync_targets'); } catch (e) { return toast(errMsg(e), true); }
+  if (!targets.length) return toast('올릴 수 있는 팀 폴더가 없습니다. 먼저 자료실에서 폴더를 만들거나 팀장에게 요청하세요', true);
+  bsSetStatus(`「${handle.name}」 폴더를 살펴보는 중…`);
+  const dirs = [];
+  let pre;
+  try { pre = await rpc('wh_sync_preflight', { p_device: device, p_folder: targets[0].folder_id, p_bytes: 0 }); } catch (e) { bsSetStatus(''); return toast(errMsg(e), true); }
+  const rules = { banned_ext: pre.banned_ext, max_file: pre.max_file };
+  const all = await bsScan(handle, rules, [], (d) => dirs.push(d));
+  bsSetStatus('');
+  const sel = h('select', { class: 'inp' }, targets.map((t) => h('option', { value: t.folder_id }, `${t.label} (${GRADE[t.min_rank]})`)));
+  const boxes = dirs.slice(0, 400).map((d) => ({ d, cb: h('input', { type: 'checkbox', checked: true }) }));
+  const sum = h('div', { class: 'card', style: 'padding:12px;background:var(--bg)' });
+  const calc = async () => {
+    const ex = boxes.filter((b) => !b.cb.checked).map((b) => b.d);
+    const inc = all.files.filter((f) => !ex.some((e) => f.path === e || f.path.startsWith(e + '/')));
+    const total = inc.reduce((a, f) => a + f.file.size, 0);
+    let p = null; try { p = await rpc('wh_sync_preflight', { p_device: device, p_folder: Number(sel.value), p_bytes: total }); } catch (e) { p = { ok: false, err: errMsg(e) }; }
+    fill(sum, h('div', {}, '처음 올라갈 양: ', h('b', {}, `${inc.length}개 · ${bytes(total)}`)),
+      p.err ? h('div', { style: 'color:var(--red)' }, p.err)
+        : h('div', { class: 'muted' }, `남은 팀 용량 ${bytes(p.team_left)} · 남은 개인 자동 업로드 상한 ${bytes(p.sync_left)}`),
+      all.skipped.length ? h('div', { class: 'muted' }, `올리지 않는 파일 ${all.skipped.length}개 (실행 파일·금지 형식·크기 초과)`) : null,
+      p.ok ? null : h('div', { style: 'color:var(--red);font-weight:700' }, '용량이 모자라 저장할 수 없습니다. 하위 폴더를 빼거나 관리자에게 한도를 요청하세요.'));
+    return p.ok ? ex : null;
+  };
+  sel.onchange = calc; for (const b of boxes) b.cb.onchange = calc;
+  await calc();
+  const list = boxes.length
+    ? h('div', { class: 'card', style: 'max-height:240px;overflow:auto;padding:8px 12px' }, boxes.map((b) => h('label', { class: 'row', style: `gap:8px;font-weight:400;padding-left:${(b.d.split('/').length - 1) * 18}px` }, b.cb, b.d.split('/').pop())),
+        dirs.length > 400 ? h('div', { class: 'muted' }, `하위 폴더가 많아 처음 400개만 보입니다 (전체 ${dirs.length}개)`) : null)
+    : h('div', { class: 'muted' }, '하위 폴더 없음');
+  const r = await dialog('폴더 연결 추가', [
+    h('div', {}, '내 PC 폴더: ', h('b', {}, handle.name)),
+    h('label', { class: 'f' }, '올라갈 웹하드 폴더', sel),
+    h('div', { class: 'f', style: 'font-size:12px;font-weight:700;color:var(--ink2)' }, '포함할 하위 폴더 (체크 해제하면 빠짐)'), list, sum,
+    h('div', { class: 'muted' }, '새로 생기는 하위 폴더는 연결한 웹하드 폴더의 열람 등급을 따릅니다. PC에서 지운 파일은 웹하드에서 지우지 않습니다.')],
+    [{ label: '취소', value: '' }, { label: '저장', value: 'ok', cls: 'pri' }]);
+  if (r !== 'ok') return;
+  const ex = await calc();
+  if (!ex) return toast('용량이 모자라 저장하지 않았습니다', true);
+  const t = targets.find((x) => x.folder_id === Number(sel.value));
+  const conns = await bsConns();
+  conns.push({ id: crypto.randomUUID(), handle, local: handle.name, folderId: t.folder_id, label: t.label, excludes: ex, created: Date.now(), last: null });
+  await bsSaveConns(conns);
+  toast('폴더를 연결했습니다. 지금 한 번 실행합니다');
+  bsRender();
+  bsRunAll({ manual: true });
+}
+
+async function bsEditExcludes(c) {
+  if (!(await bsPerm(c.handle, true))) return toast('폴더 접근이 허용되지 않았습니다', true);
+  const dirs = [];
+  await bsScan(c.handle, {}, [], (d) => dirs.push(d)).catch(() => {});
+  const boxes = dirs.slice(0, 400).map((d) => ({ d, cb: h('input', { type: 'checkbox', checked: !c.excludes.includes(d) }) }));
+  const r = await dialog(`제외할 하위 폴더 · ${c.local}`, [boxes.length
+    ? h('div', { class: 'card', style: 'max-height:300px;overflow:auto;padding:8px 12px' }, boxes.map((b) => h('label', { class: 'row', style: `gap:8px;font-weight:400;padding-left:${(b.d.split('/').length - 1) * 18}px` }, b.cb, b.d.split('/').pop())))
+    : h('div', { class: 'muted' }, '하위 폴더 없음'), h('div', { class: 'muted' }, '체크를 해제한 폴더는 다음 실행부터 올라가지 않습니다. 이미 올라간 파일은 그대로 남습니다.')],
+    [{ label: '취소', value: '' }, { label: '저장', value: 'ok', cls: 'pri' }]);
+  if (r !== 'ok') return;
+  const conns = await bsConns(); const x = conns.find((y) => y.id === c.id);
+  x.excludes = boxes.filter((b) => !b.cb.checked).map((b) => b.d);
+  await bsSaveConns(conns); toast('저장했습니다'); bsRender();
+}
+
+async function bsRemove(c) {
+  const r = await dialog('연결 삭제', [h('div', {}, `「${c.local}」 → ${c.label} 연결을 이 PC에서 지웁니다. 이미 올라간 파일은 웹하드에 그대로 남습니다.`)],
+    [{ label: '취소', value: '' }, { label: '연결 삭제', value: 'ok', cls: 'danger' }]);
+  if (r !== 'ok') return;
+  await bsSaveConns((await bsConns()).filter((x) => x.id !== c.id));
+  await idb.del(bsKey('state:' + c.id)); bsRender();
+}
+
+async function bsUploadTicket(file, ticket, onProg) {
+  if (file.size <= 6 * 1024 * 1024) {
+    const { error } = await sb.storage.from(BUCKET).upload(ticket.path, file, { contentType: file.type || 'application/octet-stream', upsert: false });
+    if (error) throw error; onProg(file.size); return;
+  }
+  const { data: { session } } = await sb.auth.getSession();
+  await new Promise((resolve, reject) => {
+    const up = new tus.Upload(file, {
+      endpoint: `${SB_URL}/storage/v1/upload/resumable`, retryDelays: [0, 3000, 5000, 10000, 20000, 30000, 60000],
+      headers: { authorization: `Bearer ${session.access_token}`, apikey: SB_KEY, 'x-upsert': 'false' },
+      uploadDataDuringCreation: true, removeFingerprintOnSuccess: true, chunkSize: 6 * 1024 * 1024,
+      metadata: { bucketName: BUCKET, objectName: ticket.path, contentType: file.type || 'application/octet-stream', cacheControl: '3600' },
+      onError: reject, onProgress: (sent) => onProg(sent), onSuccess: resolve,
+    });
+    up.start();
+  });
+}
+
+async function bsRunOne(c, device, manual) {
+  const started = new Date().toISOString();
+  if (!(await bsPerm(c.handle, manual))) return { needPerm: true };
+  const pre = await rpc('wh_sync_preflight', { p_device: device, p_folder: c.folderId, p_bytes: 0 });
+  const state = (await idb.get(bsKey('state:' + c.id))) || {};
+  bsSetStatus(`「${c.local}」 살펴보는 중…`);
+  const { files, skipped } = await bsScan(c.handle, { banned_ext: pre.banned_ext, max_file: pre.max_file }, c.excludes);
+  const todo = files.filter((f) => state[f.path] !== f.sig);
+  const failed = skipped.slice(0, 50); const nSkip = failed.length;
+  const folderIds = new Map();
+  let count = 0, sent = 0, stop = null;
+  const total = todo.reduce((a, f) => a + f.file.size, 0);
+  for (const [i, f] of todo.entries()) {
+    if (stop) { failed.push({ path: f.path, reason: '실행 중단: ' + stop }); continue; }
+    let ticket = null;
+    try {
+      let fid = folderIds.get(f.dir);
+      if (!fid) { fid = await rpc('wh_sync_ensure_folder', { p_device: device, p_root: c.folderId, p_path: f.dir ? f.dir.split('/') : [] }); folderIds.set(f.dir, fid); }
+      ticket = await rpc('wh_sync_begin_upload', { p_device: device, p_folder: fid, p_name: f.name, p_size: f.file.size });
+      const base = sent;
+      await bsUploadTicket(f.file, ticket, (n) => bsSetStatus(`「${c.local}」 올리는 중 ${i + 1}/${todo.length} · ${f.path} · 전체 ${bytes(base + n)} / ${bytes(total)}`));
+      const done = await rpc('wh_finish_upload', { p_version: ticket.version_id });
+      if (done && done.rejected) { await sb.storage.from(BUCKET).remove([done.path]).catch(() => {}); ticket = null; throw new Error(done.message); }
+      ticket = null; count++; sent += f.file.size; state[f.path] = f.sig;
+      if (count % 10 === 0) await idb.set(bsKey('state:' + c.id), state);
+    } catch (e) {
+      if (ticket) { try { const p = await rpc('wh_cancel_upload', { p_version: ticket.version_id }); if (typeof p === 'string' && p) await sb.storage.from(BUCKET).remove([p]).catch(() => {}); } catch (_) {} }
+      const msg = errMsg(e);
+      failed.push({ path: f.path, reason: msg.slice(0, 200) });
+      if (/한도|상한|연결이 해제|권한이 없습니다|삭제되었거나 잠겼/.test(msg)) stop = msg;
+    }
+  }
+  await idb.set(bsKey('state:' + c.id), state);
+  await rpc('wh_sync_report', { p_device: device, p_started: started, p_count: count, p_bytes: sent, p_skipped: files.length - todo.length,
+    p_failed: failed.slice(0, 200), p_pairs: [{ local: c.local, target: c.label }] }).catch(() => {});
+  const conns = await bsConns(); const x = conns.find((y) => y.id === c.id);
+  if (x) { x.last = { at: Date.now(), count, bytes: sent, failed: failed.length - nSkip, rule: nSkip, same: files.length - todo.length }; await bsSaveConns(conns); }
+  return { count, sent, failed: failed.length - nSkip, rule: nSkip, stop };
+}
+
+async function bsRunAll({ manual } = {}) {
+  if (!BS_SUPPORTED || BS.running) return;
+  const conns = await bsConns();
+  if (!conns.length) { if (manual) toast('연결한 폴더가 없습니다', true); return; }
+  const go = async () => {
+    BS.running = true; bsRender();
+    let device, needPerm = [], sum = { count: 0, sent: 0, failed: 0 }, stopMsg = null;
+    try {
+      device = await bsDevice(false);
+      for (const c of conns) {
+        try {
+          const r = await bsRunOne(c, device, manual);
+          if (r.needPerm) { needPerm.push(c); continue; }
+          sum.count += r.count; sum.sent += r.sent; sum.failed += r.failed; sum.rule = (sum.rule || 0) + r.rule; if (r.stop) stopMsg = r.stop;
+        } catch (e) { sum.failed++; stopMsg = errMsg(e); }
+      }
+      const cfg = await bsCfg(); if (!needPerm.length) { cfg.lastDay = today(); await bsSaveCfg(cfg); }
+      const msg = `PC 자동 업로드 완료: ${sum.count}개 · ${bytes(sum.sent)} 올림${sum.failed ? ` · 실패 ${sum.failed}건` : ''}${sum.rule ? ` · 올리지 않는 형식 ${sum.rule}개 건너뜀` : ''}`;
+      bsSetStatus(msg + (stopMsg ? ` · ${stopMsg}` : ''), !!stopMsg);
+      if (sum.count || sum.failed || manual) toast(msg, !!sum.failed);
+    } catch (e) { bsSetStatus(errMsg(e), true); toast('PC 자동 업로드: ' + errMsg(e), true); }
+    finally { BS.running = false; }
+    if (needPerm.length) {
+      bsBanner([h('span', {}, `PC 자동 업로드: 「${needPerm.map((c) => c.local).join('」, 「')}」 폴더 접근을 다시 허용해야 올라갑니다.`),
+        h('button', { class: 'btn sm pri', type: 'button', onclick: () => { bsBanner(null); bsRunAll({ manual: true }); } }, '허용하고 지금 올리기')]);
+    } else bsBanner(null);
+    bsRender(); if (!$('v-sync').classList.contains('hide')) loadSync();
+    if (S.folder) loadFiles().catch(() => {});
+    refreshNavUsage();
+  };
+  if (navigator.locks) await navigator.locks.request('wh-sync', { ifAvailable: true }, async (lock) => { if (!lock) { if (manual) toast('다른 탭에서 실행 중입니다', true); return; } await go(); });
+  else await go();
+}
+
+async function bsCheckDue() {
+  if (BS.running || !S.me) return;
+  const cfg = await bsCfg();
+  if (cfg.lastDay === today()) return;
+  const [hh, mm] = cfg.time.split(':').map(Number);
+  const now = new Date();
+  if (now.getHours() * 60 + now.getMinutes() < hh * 60 + mm) return;
+  if (!(await bsConns()).length) return;
+  bsRunAll({ manual: false });
+}
+
+async function bsRender() {
+  $('bsUnsupported').classList.toggle('hide', BS_SUPPORTED);
+  $('bsAdd').disabled = !BS_SUPPORTED || BS.running; $('bsRunAll').disabled = !BS_SUPPORTED || BS.running;
+  if (!BS_SUPPORTED || !S.me) return fill($('bsRows'), h('tr', {}, h('td', { colspan: 6, class: 'muted', style: 'text-align:center;padding:24px' }, '크롬이나 엣지에서 열면 폴더를 연결할 수 있습니다.')));
+  const cfg = await bsCfg(); $('bsTime').value = cfg.time;
+  const conns = await bsConns();
+  if (!BS.running && !$('bsStatus').textContent) bsSetStatus(conns.length ? (cfg.lastDay === today() ? '오늘 자동 실행을 마쳤습니다.' : `오늘 ${cfg.time}에 자동 실행합니다. (이 사이트가 열려 있어야 합니다)`) : '');
+  const rows = [];
+  for (const c of conns) {
+    let perm = 'prompt'; try { perm = await c.handle.queryPermission({ mode: 'read' }); } catch (_) {}
+    rows.push(h('tr', {},
+      h('td', { style: 'font-weight:500' }, c.local),
+      h('td', { class: 'muted' }, c.label),
+      h('td', {}, c.excludes.length ? `${c.excludes.length}개 폴더` : '없음'),
+      h('td', { style: 'white-space:nowrap' }, c.last ? `${dt(c.last.at)} · ${c.last.count}개 올림${c.last.failed ? ' · 실패 ' + c.last.failed : ''}` : '아직 없음'),
+      h('td', {}, BS.running ? h('span', { class: 'badge g2' }, '실행 중') : perm === 'granted' ? h('span', { class: 'badge g2' }, '사용 중') : h('span', { class: 'badge g3' }, '접근 허용 필요')),
+      h('td', { style: 'white-space:nowrap' },
+        h('button', { class: 'btn sm', type: 'button', disabled: BS.running, onclick: () => bsEditExcludes(c) }, '제외 변경'), ' ',
+        h('button', { class: 'btn sm', type: 'button', disabled: BS.running, onclick: () => bsRemove(c) }, '연결 삭제'))));
+  }
+  fill($('bsRows'), rows.length ? rows : [h('tr', {}, h('td', { colspan: 6, class: 'muted', style: 'text-align:center;padding:24px' }, '연결한 폴더가 없습니다. [폴더 연결 추가]를 누르세요.'))]);
+}
+
+function bsBoot() {
+  if (!BS_SUPPORTED) return;
+  clearInterval(BS.timer);
+  BS.timer = setInterval(bsCheckDue, 60000);
+  setTimeout(bsCheckDue, 3000);
+}
+$('bsAdd').onclick = bsAddConn;
+$('bsRunAll').onclick = () => bsRunAll({ manual: true });
+$('bsTime').onchange = async () => { const cfg = await bsCfg(); cfg.time = $('bsTime').value || '12:30'; await bsSaveCfg(cfg); bsSetStatus(''); bsRender(); toast('자동 실행 시각을 저장했습니다'); };
+window.addEventListener('beforeunload', (e) => { if (BS.running) { e.preventDefault(); e.returnValue = ''; } });
 
 // ---------- 관리자 ----------
 async function loadAdmin() {
